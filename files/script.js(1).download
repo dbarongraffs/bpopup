@@ -1,0 +1,3180 @@
+// Base URL for plugin assets, derived from this script's own URL so images resolve
+// against the plugin folder (same as plugin_dir_url) instead of the page URL.
+const TFS_ASSETS = (() => {
+  const self =
+    document.currentScript ||
+    document.querySelector('script[src*="script.js"]');
+  const src = self && self.src;
+  return src ? src.replace(/[^/]*(\?.*)?$/, "") + "assets/" : "./assets/";
+})();
+
+const pages = [
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    icon: "layout-dashboard",
+
+    metrics: [
+      ["Visibility Score", "35%", "+4.8%"],
+      ["Citations", "1,002", "+21 this week"],
+      ["Brand Mentions", "42", "+3 this week"],
+    ],
+    bullets: [
+      "Brand Visibility Score with citations and mention reach.",
+      "Search Overview for AI Overview, Top 10, and Top 100 coverage.",
+      "LLM Overview across ChatGPT, Perplexity, Gemini, Claude, and AI Mode.",
+      "Trend and Sentiment panels for movement and tone analysis.",
+    ],
+  },
+  {
+    id: "brand-sov",
+    label: "Brand SOV",
+    icon: "pie-chart",
+    title: "Brand share of voice",
+    caption:
+      "Brand SOV compares how often Project Atlas appears against competitors across AI answers, citations, and search visibility.",
+    metrics: [
+      ["Share of Voice", "46%", "+6.2%"],
+      ["Top Competitor", "Project Sigma", "24% SOV"],
+      ["Visibility Gap", "12 pts", "closing"],
+    ],
+    bullets: [
+      "Competitor leaderboard for AI visibility and answer presence.",
+      "Side-by-side brand mention and citation comparisons.",
+      "SOV trend movement to identify gains and losses.",
+      "Competitor sentiment signals across major LLMs.",
+    ],
+  },
+  {
+    id: "prompts",
+    label: "Prompts",
+    icon: "file-text",
+    title: "Prompt performance library",
+    caption:
+      "The Prompts page tracks every monitored query and shows where the brand is mentioned, missed, cited, or outranked.",
+    metrics: [
+      ["Tracked Prompts", "15", "active"],
+      ["Mentioned", "9", "60%"],
+      ["Needs Action", "6", "priority"],
+    ],
+    bullets: [
+      "Prompt table with LLM engine, response status, and brand mention state.",
+      "Prompt-level citation and competitor visibility details.",
+      "Filters for LLM, category, status, and date range.",
+      "Export-ready prompt intelligence for content planning.",
+    ],
+  },
+  {
+    id: "ai-citations",
+    label: "AI Citations",
+    icon: "quote",
+    title: "AI citation intelligence",
+    caption:
+      "AI Citations shows which domains, pages, and publishers are being used as sources in AI-generated answers.",
+    metrics: [
+      ["Cited Sources", "128", "+14"],
+      ["Owned URLs", "18", "included"],
+      ["Lost Citations", "7", "watch"],
+    ],
+    bullets: [
+      "Most cited domains and URLs across AI platforms.",
+      "Owned vs third-party citation breakdown.",
+      "Citation opportunities where competitors are sourced but you are not.",
+      "Source quality and freshness signals for response authority.",
+    ],
+  },
+  {
+    id: "ai-overview",
+    label: "AI Overview",
+    icon: "sparkles",
+    title: "Google AI Overview tracking",
+    caption:
+      "The AI Overview page monitors keyword appearances, ranking buckets, cited domains, and opportunities inside Google AI Overview results.",
+    metrics: [
+      ["AIO Keywords", "14", "tracked"],
+      ["Appearances", "2", "current"],
+      ["Top 10 Rankings", "13", "strong"],
+    ],
+    bullets: [
+      "AI Overview appearance and keyword coverage analysis.",
+      "Top 10 and Top 100 ranking performance by keyword.",
+      "Cited-domain analysis for AIO sources.",
+      "Suggested actions for missed keyword opportunities.",
+    ],
+  },
+  {
+    id: "ai-traffic",
+    label: "AI Traffic",
+    icon: "trending-up",
+    title: "AI traffic analytics",
+    caption:
+      "AI Traffic connects referral and analytics data to show how AI platforms are driving traffic and engagement.",
+    metrics: [
+      ["AI Sessions", "12.4k", "+18%"],
+      ["Top Source", "Perplexity", "42%"],
+      ["Conversion Lift", "7.8%", "month"],
+    ],
+    bullets: [
+      "Traffic trend by AI source and campaign period.",
+      "Geographic distribution and landing page performance.",
+      "Session quality metrics for AI-driven users.",
+      "Source-level insights for ChatGPT, Gemini, Perplexity, and AI Mode.",
+    ],
+  },
+  {
+    id: "ai-response",
+    label: "AI Response",
+    icon: "messages-square",
+    title: "AI response analysis",
+    caption:
+      "AI Response stores generated answers so teams can inspect wording, competitors, citations, and sentiment at response level.",
+    metrics: [
+      ["Responses", "280", "sampled"],
+      ["Positive", "94%", "tone"],
+      ["Competitor Mentions", "63", "found"],
+    ],
+    bullets: [
+      "Full response view for each prompt and platform.",
+      "Brand mention, competitor mention, and sentiment extraction.",
+      "Citation links and source snippets for answer validation.",
+      "Side panel workflow for reviewing AI answers quickly.",
+    ],
+  },
+  {
+    id: "performance",
+    label: "Performance History",
+    icon: "bar-chart-3",
+    title: "Performance history",
+    caption:
+      "Performance History tracks long-term movement across LLM visibility, AI Overview presence, rankings, and sentiment.",
+    metrics: [
+      ["Tracked Months", "12", "history"],
+      ["Best Month", "Jul", "2026"],
+      ["Net Growth", "+31%", "visibility"],
+    ],
+    bullets: [
+      "Historical trend charts for visibility and platform coverage.",
+      "Month-over-month gains and losses.",
+      "LLM and AIO history split for diagnosis.",
+      "Exportable progress snapshots for reporting.",
+    ],
+  },
+  {
+    id: "generative-ai",
+    label: "Generative AI",
+    icon: "sparkle",
+    title: "Generative AI search reports",
+    caption:
+      "Generative AI reports connect search console style signals with generative visibility and content opportunities.",
+    metrics: [
+      ["Queries", "420", "analyzed"],
+      ["Opportunities", "36", "open"],
+      ["Content Gaps", "18", "priority"],
+    ],
+    bullets: [
+      "Query and page-level generative search visibility.",
+      "Gap analysis for content that AI engines prefer.",
+      "Prompt clusters mapped to search demand.",
+      "Actionable recommendations for generative optimization.",
+    ],
+  },
+  {
+    id: "contentlift",
+    label: "ContentLift",
+    icon: "file-up",
+    title: "ContentLift optimization",
+    caption:
+      "ContentLift turns AI visibility findings into content briefs, refresh ideas, and optimization tasks.",
+    metrics: [
+      ["Briefs", "24", "ready"],
+      ["Refreshes", "11", "planned"],
+      ["Impact Score", "82", "high"],
+    ],
+    bullets: [
+      "Content briefs based on missed mentions and citation gaps.",
+      "Priority tasks for pages that can win AI visibility.",
+      "Optimization workflow for AI Overview and LLM responses.",
+      "Content impact scoring for editorial planning.",
+    ],
+  },
+  {
+    id: "reportlift",
+    label: "ReportLift",
+    icon: "bar-chart-3",
+    title: "ReportLift finance reporting",
+    caption:
+      "ReportLift brings invoice, payment, GST, and client finance reporting into a focused dashboard experience.",
+    metrics: [
+      ["Total Billed", "48.2L", "+12.4%"],
+      ["Outstanding", "16.8L", "11 invoices"],
+      ["Overdue", "05", "needs review"],
+    ],
+    bullets: [
+      "Client finance overview with billing and received amount charts.",
+      "Invoice listing with GST, balance, status, manager, and review actions.",
+      "Payment due and recent activity panels for client-facing updates.",
+      "Settings, profile, and modal invoice-review workflows.",
+    ],
+  },
+  {
+    id: "ai-arena",
+    label: "AI Arena",
+    icon: "list",
+    title: "AI Arena meeting intelligence",
+    caption:
+      "AI Arena turns meeting transcripts into communication scores, discussion insights, key questions, and practical next steps.",
+    metrics: [
+      ["Analyses", "7", "saved"],
+      ["Average Score", "72", "good"],
+      ["Action Items", "12", "open"],
+    ],
+    bullets: [
+      "Transcript analysis history.",
+      "Speaker and communication scoring.",
+      "Topics, questions, strengths, and growth areas.",
+      "Conversation timeline and next steps.",
+    ],
+  },
+];
+
+const defaultProductPageId = "dashboard";
+// Keep retired product demos out of navigation, rendering, and hydration while
+// retaining their source for a possible future re-enable.
+const hiddenProductPageIds = new Set(["reportlift", "ai-arena"]);
+const visibleProductPageIds = new Set(
+  pages
+    .filter((page) => !hiddenProductPageIds.has(page.id))
+    .map((page) => page.id),
+);
+
+const sectionDescriptions = {
+  summary: [
+    "Page Overview",
+    "Each page starts with a short summary of the feature, the metrics it tracks, and why it matters for AI visibility.",
+  ],
+  controls: [
+    "Dashboard Controls",
+    "Switch between dashboard views and competitor context while keeping the selected brand in focus.",
+  ],
+  "dashboard-cards": [
+    "Visibility Snapshot",
+    "Top cards summarize brand visibility, AI search coverage, and model-level mentions before deeper analysis.",
+  ],
+  "dashboard-analysis": [
+    "Trend And Sentiment",
+    "Trend and sentiment panels show how visibility changes over time and whether AI answers are positive or negative.",
+  ],
+  "dashboard-tables": [
+    "Action Tables",
+    "Prompt and keyword panels surface the next places to inspect, optimize, or export for reporting.",
+  ],
+  "brand-sov-header": [
+    "Brand SOV Controls",
+    "Search, filter, select month, and export share-of-voice data for a selected market period.",
+  ],
+  "brand-sov-overview": [
+    "Coverage Summary",
+    "Total citations, unique citations, model cards, and trend charts show competitive AI coverage at a glance.",
+  ],
+  "brand-sov-tabs": [
+    "Model Filters",
+    "Filter the leaderboard by all models or a specific assistant to isolate share-of-voice patterns.",
+  ],
+  "brand-sov-table": [
+    "Competitor Leaderboard",
+    "Ranked brands show share of voice, citations, and sources so teams can benchmark visibility.",
+  ],
+  "prompts-overview": [
+    "Prompt Clusters",
+    "Brand cards show total mentions and model-level coverage across tracked prompt clusters.",
+  ],
+  "prompts-trend": [
+    "Prompt Trends",
+    "Trend charts reveal how each model’s prompt mentions move over time for the selected brand.",
+  ],
+  "prompts-table": [
+    "Prompt Matrix",
+    "The prompt table shows where each question is answered by each model and when it was last updated.",
+  ],
+  "citations-tabs": [
+    "Citation Filters",
+    "Model tabs let teams inspect cited sources across all assistants or one LLM at a time.",
+  ],
+  "citations-stats": [
+    "Citation KPIs",
+    "Top stats summarize prompt visibility, total citations, and cited-brand coverage.",
+  ],
+  "citations-table": [
+    "Citation Review",
+    "Prompt-level citation rows show mention status, source counts, and recency for validation.",
+  ],
+  "aio-action": [
+    "AIO Keyword Setup",
+    "Add and manage keywords that need tracking inside Google AI Overview results.",
+  ],
+  "aio-metrics": [
+    "AIO Benchmarks",
+    "Benchmark cards compare visibility and ranking strength against competitor brands.",
+  ],
+  "aio-analysis": [
+    "AIO Analysis",
+    "Charts track AI Overview appearances and ranking buckets over time.",
+  ],
+  "aio-distribution": [
+    "AIO Distribution",
+    "Appearance and distribution charts show who owns the market share in AI Overview results.",
+  ],
+  "aio-tables": [
+    "AIO Opportunities",
+    "Keyword and cited-domain tables identify optimization ideas and source opportunities.",
+  ],
+  "feature-toolbar": [
+    "Feature Controls",
+    "Toolbar controls keep filters, exports, and setup actions close to each feature workflow.",
+  ],
+  "feature-kpis": [
+    "Feature KPIs",
+    "KPI cards summarize the most important performance metrics before the detailed panels.",
+  ],
+  "feature-analysis": [
+    "Analysis Panels",
+    "Charts and grouped panels explain the trend, source, and impact behind each metric.",
+  ],
+  "feature-table": [
+    "Detailed Table",
+    "Tables list the specific pages, prompts, or sources that need review or action.",
+  ],
+  "response-tabs": [
+    "Brand Tabs",
+    "Switch between tracked brands and competitors to compare AI response coverage.",
+  ],
+  "response-list": [
+    "Response Mentions",
+    "Prompt rows show which models mention the brand and where response gaps remain.",
+  ],
+  "performance-controls": [
+    "History Filters",
+    "Brand tabs, keyword toggles, year filters, and model filters define the performance history view.",
+  ],
+  "performance-metrics": [
+    "Annual Performance",
+    "Annual visibility and monthly stacked charts show model contribution over the year.",
+  ],
+  "performance-table": [
+    "Monthly Prompt History",
+    "The matrix tracks prompt coverage month by month, making long-term visibility changes easy to audit.",
+  ],
+};
+
+const modelData = [
+  {
+    name: "ChatGPT",
+    value: 62,
+    max: 100,
+    icon: TFS_ASSETS + "openai-color.svg",
+    color: "#2458d8",
+  },
+  {
+    name: "Perplexity",
+    value: 78,
+    max: 100,
+    icon: TFS_ASSETS + "perplexity-color-icon.svg",
+    color: "#2458d8",
+  },
+  {
+    name: "Gemini",
+    value: 55,
+    max: 100,
+    icon: TFS_ASSETS + "gemini-color.svg",
+    color: "#2458d8",
+  },
+  {
+    name: "DeepSeek",
+    value: 65,
+    max: 100,
+    icon: TFS_ASSETS + "deepseek-color.svg",
+    color: "#2458d8",
+  },
+  {
+    name: "Claude",
+    value: 58,
+    max: 100,
+    icon: TFS_ASSETS + "claude-ai-icon.png",
+    color: "#2458d8",
+  },
+  {
+    name: "AI Mode",
+    value: 36,
+    max: 100,
+    icon: TFS_ASSETS + "ai_mode_img.png",
+    color: "#2458d8",
+  },
+];
+
+const searchData = [
+  { label: "AI Overview", value: 72, total: 100 },
+  { label: "Top 10 Ranking", value: 84, total: 100 },
+  { label: "Top 100 Ranking", value: 93, total: 100 },
+];
+
+const sentimentData = [
+  {
+    name: "ChatGPT",
+    mentions: 62,
+    icon: TFS_ASSETS + "logo_chatgpt.png",
+    positive: 100,
+    negative: 0,
+  },
+  {
+    name: "Perplexity",
+    mentions: 78,
+    icon: TFS_ASSETS + "perplexity-2025.svg",
+    positive: 81,
+    negative: 19,
+  },
+  {
+    name: "Gemini",
+    mentions: 55,
+    icon: TFS_ASSETS + "Google_Gemini_icon_2025.svg",
+    positive: 76,
+    negative: 24,
+  },
+  {
+    name: "DeepSeek",
+    mentions: 65,
+    icon: TFS_ASSETS + "deepseek-color.svg",
+    positive: 79,
+    negative: 21,
+  },
+  {
+    name: "Claude",
+    mentions: 58,
+    icon: TFS_ASSETS + "claude-ai-icon.png",
+    positive: 74,
+    negative: 26,
+  },
+  {
+    name: "AI Mode",
+    mentions: 36,
+    icon: TFS_ASSETS + "ai_mode_img.png",
+    positive: 68,
+    negative: 32,
+  },
+];
+
+const citationData = [
+  { source: "source-alpha.example", count: 42 },
+  { source: "source-beta.example/blog", count: 31 },
+  { source: "source-gamma.example", count: 25 },
+  { source: "source-delta.example", count: 18 },
+];
+
+const competitors = [
+  { name: "Your Brand", value: 46, color: "#3155d8" },
+  { name: "Demo Nova", value: 24, color: "#8b5cf6" },
+  { name: "Apex Digital", value: 18, color: "#f59e0b" },
+  { name: "Vertex Corp", value: 12, color: "#10b981" },
+];
+
+let currentPage = 0;
+let isPlaying = true;
+let sceneStartedAt = performance.now();
+let animationFrame = null;
+let scrollAnimationFrame = null;
+let activeSectionIndex = -1;
+let brandCoverageTrendChart = null;
+let promptsTrendChart = null;
+let aiTrafficFunnelChart = null;
+let aiOverviewCharts = [];
+let generativeAiTrendChart = null;
+const sceneDuration = 5200;
+const reducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)",
+).matches;
+
+const el = {
+  stage: document.querySelector(".stage"),
+  title: document.getElementById("sceneTitle"),
+  label: document.getElementById("screenLabel"),
+  caption: document.getElementById("sceneCaption"),
+  playButton: document.getElementById("playButton"),
+  restartButton: document.getElementById("restartButton"),
+  workspace: document.querySelector(".workspace"),
+  platformShell: document.querySelector(".platform-shell"),
+  sectionIntro: document.querySelector(".section-intro"),
+  productTabs: document.querySelectorAll(
+    ".product-tabs button[data-product-page]",
+  ),
+  timelineBar: document.getElementById("timelineBar"),
+  timelineSteps: document.getElementById("timelineSteps"),
+  dashboardPage: document.getElementById("dashboardPage"),
+  pagePreview: document.getElementById("pagePreview"),
+  searchBars: document.getElementById("searchBars"),
+  llmChart: document.getElementById("llmChart"),
+  sentimentList: document.getElementById("sentimentList"),
+  trendLegend: document.getElementById("trendLegend"),
+  visibilityValue: document.getElementById("visibilityValue"),
+  citationCount: document.getElementById("citationCount"),
+  mentionCount: document.getElementById("mentionCount"),
+  promptsInLlmsTable: document.getElementById("promptsInLlmsTable"),
+  promptsLlmIcons: document.getElementById("promptsLlmIcons"),
+  keywordsAioTable: document.getElementById("keywordsAioTable"),
+  dashboardMainView: document.getElementById("dashboardMainView"),
+  competitorsPage: document.getElementById("competitorsPage"),
+  dashboardSubTabs: document.getElementById("dashboardSubTabs"),
+  dashboardBrandSelect: document.getElementById("dashboardBrandSelect"),
+};
+
+const productTabsScroller = document.querySelector(".product-tabs");
+const productTabsNext = document.querySelector(".product-tabs-next");
+
+productTabsNext?.addEventListener("click", () => {
+  if (!productTabsScroller) return;
+
+  const atEnd =
+    productTabsScroller.scrollLeft + productTabsScroller.clientWidth >=
+    productTabsScroller.scrollWidth - 2;
+  productTabsScroller.scrollTo({
+    left: atEnd
+      ? 0
+      : productTabsScroller.scrollLeft +
+        Math.max(148, productTabsScroller.clientWidth * 0.72),
+    behavior: "smooth",
+  });
+});
+
+function renderStaticData() {
+  el.timelineSteps.innerHTML = pages
+    .map(
+      (page, index) =>
+        `<span class="timeline-step" data-step="${index}">${String(index + 1).padStart(2, "0")} ${page.label}</span>`,
+    )
+    .join("");
+
+  el.searchBars.innerHTML = searchData
+    .map((item) => {
+      const pct = Math.round((item.value / item.total) * 100);
+      return `
+        <div class="metric-row">
+          <strong>${item.label}</strong>
+          <span class="metric-value">${item.value}/${item.total}</span>
+          <span class="bar-track"><span class="bar-fill" data-width="${pct}%" style="width:${pct}%"></span></span>
+        </div>
+      `;
+    })
+    .join("");
+
+  if (el.trendLegend) {
+    el.trendLegend.innerHTML = "";
+  }
+
+  el.sentimentList.innerHTML = sentimentData
+    .map((item) => {
+      const hasSentiment = typeof item.positive === "number";
+      return `
+      <div class="sentiment-row">
+        <div class="sentiment-row-left">
+          <img src="${item.icon}" alt="${item.name}" />
+          <div>
+            <p class="sentiment-model-name">${item.name}</p>
+            <p class="sentiment-mentions">${item.mentions ? `${item.mentions} mentions` : "No mentions"}</p>
+          </div>
+        </div>
+        <div class="sentiment-row-right">
+          <div class="sentiment-gauge ${hasSentiment ? "" : "na"}">
+            <svg viewBox="0 0 100 56" aria-hidden="true">
+              <path d="M 14 44 A 36 36 0 0 1 86 44" class="gauge-track" pathLength="100" />
+              ${hasSentiment ? `<path d="M 14 44 A 36 36 0 0 1 86 44" class="gauge-positive" pathLength="100" stroke-dasharray="${item.positive} 100" />` : ""}
+              ${hasSentiment && item.negative > 0 ? `<path d="M 14 44 A 36 36 0 0 1 86 44" class="gauge-negative" pathLength="100" stroke-dasharray="${Math.min(100, item.negative + 0.6)} 100" stroke-dashoffset="-${item.positive}" />` : ""}
+            </svg>
+            <span class="sentiment-gauge-value">${hasSentiment ? `${item.positive}%` : "N/A"}</span>
+          </div>
+          <div class="sentiment-gauge-legend">
+            ${hasSentiment ? `<span class="pos"><b></b>${item.positive}%</span>` : ""}
+            ${hasSentiment && item.negative > 0 ? `<span class="neg"><b></b>${item.negative}%</span>` : ""}
+          </div>
+        </div>
+      </div>
+    `;
+    })
+    .join("");
+
+  renderPromptsInLlms();
+  renderKeywordsAio();
+}
+
+const promptsInLlmsData = [
+  {
+    prompt: "How to compare enterprise analytics platforms",
+    states: [1, 1, 1, 1, 0, 1],
+  },
+  {
+    prompt: "What are real-time insight dashboards",
+    states: [1, 1, 1, 1, 1, 1],
+  },
+  {
+    prompt: "Where to evaluate automation platforms",
+    states: [0, 1, 1, 1, 1, 1],
+  },
+  {
+    prompt: "How to assess vendor data quality",
+    states: [0, 1, 1, 0, 0, 1],
+  },
+  {
+    prompt: "How to choose the right analytics suite",
+    states: [0, 1, 1, 1, 0, 1],
+  },
+];
+
+const keywordsAioData = [
+  {
+    keyword: "Best analytics platform for distributed teams",
+    volume: 2900,
+    rank: 1,
+  },
+  {
+    keyword: "How to find the right reporting workflow",
+    volume: 1300,
+    rank: 2,
+  },
+  { keyword: "AI visibility dashboards", volume: 4400, rank: 3 },
+  { keyword: "Which platform suits my operations team", volume: 4400, rank: 7 },
+  { keyword: "Lightweight reporting tools", volume: 1300, rank: 13 },
+];
+
+function renderPromptsInLlms() {
+  const models = [
+    ["ChatGPT", "openai-color.svg"],
+    ["Perplexity", "perplexity-color-icon.svg"],
+    ["Gemini", "gemini-color.svg"],
+    ["DeepSeek", "deepseek-color.svg"],
+    ["Claude", "claude-ai-icon.png"],
+    ["AI Mode", "ai_mode_img.png"],
+  ];
+  if (el.promptsLlmIcons) {
+    el.promptsLlmIcons.innerHTML = models
+      .map(
+        ([label, icon]) =>
+          `<img src="${TFS_ASSETS}${icon}" alt="${label}" title="${label}" />`,
+      )
+      .join("");
+  }
+  if (!el.promptsInLlmsTable) return;
+  el.promptsInLlmsTable.innerHTML = promptsInLlmsData
+    .map(
+      ({ prompt, states }) => `
+      <div class="keyword-table-row prompts-keyword-row">
+        <strong>${prompt}</strong>
+        <span class="keyword-llm-badges">
+          ${states.map((state) => `<span class="llm-badge ${state ? "yes" : "no"}"><i data-lucide="${state ? "check" : "minus"}"></i></span>`).join("")}
+        </span>
+      </div>
+    `,
+    )
+    .join("");
+}
+
+function renderKeywordsAio() {
+  if (!el.keywordsAioTable) return;
+  const rankClass = (rank) =>
+    rank === 1 ? "gold" : rank <= 3 ? "green" : rank <= 10 ? "blue" : "gray";
+  el.keywordsAioTable.innerHTML = keywordsAioData
+    .map(
+      ({ keyword, volume, rank }) => `
+      <div class="keyword-table-row aio-keyword-row">
+        <strong>${keyword}</strong>
+        <span class="align-right">${volume >= 1000 ? `${(volume / 1000).toFixed(1)}k` : volume}</span>
+        <span class="align-center"><span class="rank-pill ${rankClass(rank)}">${rank}</span></span>
+      </div>
+    `,
+    )
+    .join("");
+}
+
+const bankCompetitors = [
+  {
+    name: "Project Atlas",
+    url: "project-atlas.com",
+    color: "#2458d8",
+    isPrimary: true,
+    brandVisibility: 59,
+    aiOverview: 72,
+    aioTotal: 100,
+    top10Ranking: 84,
+    llmRank: 354,
+    llmTotal: 600,
+    mentions: 354,
+    chatgpt: 62,
+    perplexity: 78,
+    gemini: 55,
+    deepseek: 65,
+    claude: 58,
+    aiMode: 36,
+    sentiment: [100, 81, 76, 79, 74, 68],
+  },
+  {
+    name: "Project Nova",
+    url: "project-nova.com",
+    color: "#8b5cf6",
+    isPrimary: false,
+    brandVisibility: 47,
+    aiOverview: 58,
+    aioTotal: 100,
+    top10Ranking: 68,
+    llmRank: 282,
+    llmTotal: 600,
+    mentions: 282,
+    chatgpt: 48,
+    perplexity: 52,
+    gemini: 41,
+    deepseek: 46,
+    claude: 50,
+    aiMode: 45,
+    sentiment: [78, 100, 70, 73, 74, 35],
+  },
+  {
+    name: "Project Orion",
+    url: "project-orion.in",
+    color: "#f59e0b",
+    isPrimary: false,
+    brandVisibility: 38,
+    aiOverview: 41,
+    aioTotal: 100,
+    top10Ranking: 52,
+    llmRank: 228,
+    llmTotal: 600,
+    mentions: 228,
+    chatgpt: 35,
+    perplexity: 42,
+    gemini: 31,
+    deepseek: 39,
+    claude: 43,
+    aiMode: 38,
+    sentiment: [32, 68, 28, 69, 39, 64],
+  },
+  {
+    name: "Project Helix",
+    url: "project-helix.com",
+    color: "#22c55e",
+    isPrimary: false,
+    brandVisibility: 53,
+    aiOverview: 63,
+    aioTotal: 100,
+    top10Ranking: 76,
+    llmRank: 318,
+    llmTotal: 600,
+    mentions: 318,
+    chatgpt: 55,
+    perplexity: 61,
+    gemini: 48,
+    deepseek: 54,
+    claude: 52,
+    aiMode: 48,
+    sentiment: [88, 82, 100, 84, 34, 80],
+  },
+];
+
+function compactBrandName(name) {
+  return name.toUpperCase();
+}
+
+function projectLogoFor(name) {
+  const slug = name.replace(/^Project\s+/i, "").toLowerCase();
+  return `${TFS_ASSETS}project-${slug}.svg`;
+}
+
+function renderCompetitorsPage() {
+  if (!el.competitorsPage) return;
+
+  const modelHeads = [
+    ["openai-color.svg", "ChatGPT"],
+    ["perplexity-color-icon.svg", "Perplexity"],
+    ["gemini-color.svg", "Gemini"],
+    ["deepseek-color.svg", "DeepSeek"],
+    ["claude-ai-icon.png", "Claude"],
+    ["ai_mode_img.png", "AI Mode"],
+  ];
+  const scoreRows = [...bankCompetitors].sort(
+    (a, b) => b.brandVisibility - a.brandVisibility,
+  );
+  const totalAio = bankCompetitors.reduce(
+    (sum, brand) => sum + brand.aiOverview,
+    0,
+  );
+  const topAio = [...bankCompetitors].sort(
+    (a, b) => b.aiOverview - a.aiOverview,
+  )[0];
+  const avgAio = Math.round(totalAio / bankCompetitors.length);
+
+  el.competitorsPage.innerHTML = `
+    <section class="bv-card-grid">
+      ${bankCompetitors
+        .map(
+          (brand) => `
+            <article class="bv-card ${brand.isPrimary ? "bv-card--project" : ""}" style="--card-accent:${brand.color}; --ring-progress:${brand.brandVisibility}">
+              <div class="bv-card-head">
+                <span class="bv-card-favicon">
+                  <img src="${projectLogoFor(brand.name)}" alt="${brand.name}" />
+                </span>
+                <strong>${compactBrandName(brand.name)}</strong>
+                <span class="bv-card-tag ${brand.isPrimary ? "primary" : "competitor"}">${brand.isPrimary ? "Primary" : "Competitor"}</span>
+              </div>
+              <div class="bv-card-top">
+                <div class="bv-card-stat">
+                  <span>Brand Visibility</span>
+                  <div class="bv-card-score-wrap"><span class="bv-card-score-ring"></span><strong>${brand.brandVisibility}%</strong></div>
+                </div>
+                <div class="bv-card-stat">
+                  <span>AIO</span>
+                  <strong>${brand.aiOverview} <small>/ ${brand.aioTotal}</small></strong>
+                </div>
+                <div class="bv-card-stat">
+                  <span>LLM Ranking</span>
+                  <strong>${brand.llmRank} <small>/ ${brand.llmTotal}</small></strong>
+                </div>
+              </div>
+            </article>
+          `,
+        )
+        .join("")}
+    </section>
+
+    <div class="comp-grid-three">
+      <section class="comp-panel">
+        <div class="comp-panel-head"><span class="panel-icon-box"><i data-lucide="at-sign"></i></span><h3>Brand Mentions Analysis <i data-lucide="info"></i></h3></div>
+        <div class="comp-echart" id="brandMentionsChart"></div>
+      </section>
+      <section class="comp-panel">
+        <div class="comp-panel-head"><span class="panel-icon-box"><i data-lucide="sparkles"></i></span><h3>AI Overview Performance <i data-lucide="info"></i></h3></div>
+        <div class="comp-echart" id="aiOverviewPerfChart"></div>
+        <div class="comp-stats-row">
+          <div class="comp-stat blue"><span>Total</span><strong>${totalAio}</strong></div>
+          <div class="comp-stat green"><span>Top</span><strong>${compactBrandName(topAio.name)}</strong></div>
+          <div class="comp-stat purple"><span>Avg</span><strong>${avgAio}</strong></div>
+        </div>
+      </section>
+      <section class="comp-panel">
+        <div class="comp-panel-head"><span class="panel-icon-box"><i data-lucide="clock"></i></span><h3>Top 10 Ranking Distribution <i data-lucide="info"></i></h3></div>
+        <div class="comp-echart" id="top10RankingChart"></div>
+        <div class="comp-donut-legend">
+          ${bankCompetitors
+            .map(
+              (brand) =>
+                `<span><b style="background:${brand.color}"></b>${brand.name} ${brand.top10Ranking}/100</span>`,
+            )
+            .join("")}
+        </div>
+      </section>
+    </div>
+
+    <div class="comp-grid-two">
+      <section class="comp-panel">
+        <div class="comp-panel-head"><span class="panel-icon-box"><i data-lucide="eye"></i></span><h3>Brand Visibility Score <i data-lucide="info"></i></h3></div>
+        <div class="bv-score-list">
+          ${scoreRows
+            .map(
+              (brand, index) => `
+                <div class="bv-score-item">
+                  <span class="bv-score-rank">${index + 1}</span>
+                  <span class="bv-score-favicon">
+                    <img src="${projectLogoFor(brand.name)}" alt="${brand.name}" />
+                  </span>
+                  <span class="bv-score-name">${compactBrandName(brand.name).replace("PROJECT ", "")}</span>
+                  <span class="bv-score-bar-track"><span class="bv-score-bar-fill" style="width:${brand.brandVisibility}%;background:linear-gradient(90deg,${brand.color}dd,${brand.color})"></span></span>
+                  <span class="bv-score-value">${brand.brandVisibility}/100</span>
+                </div>
+              `,
+            )
+            .join("")}
+        </div>
+      </section>
+      <section class="comp-panel">
+        <div class="comp-panel-head"><span class="panel-icon-box"><i data-lucide="bot"></i></span><h3>LLM Performance Comparison <i data-lucide="info"></i></h3></div>
+        <div class="comp-echart tall" id="llmPerformanceChart"></div>
+      </section>
+    </div>
+
+    <section class="comp-panel comp-sentiment-panel">
+      <div class="comp-panel-head"><span class="panel-icon-box"><i data-lucide="message-square"></i></span><h3>Sentiment Analysis Overview <i data-lucide="info"></i></h3></div>
+      <div class="sov-sentiment-table">
+        <div class="sov-sentiment-head">
+          <span>Competitor</span>
+          ${modelHeads
+            .map(
+              ([icon, label]) =>
+                `<span><img src="${TFS_ASSETS}${icon}" alt="" />${label}</span>`,
+            )
+            .join("")}
+        </div>
+        ${bankCompetitors
+          .map(
+            (brand) => `
+              <div class="sov-sentiment-row">
+                <span class="sov-sentiment-brand">
+                  <img src="${projectLogoFor(brand.name)}" alt="${brand.name}" />
+                  ${compactBrandName(brand.name).replace("PROJECT ", "")}
+                </span>
+                ${brand.sentiment
+                  .map((score) =>
+                    score == null
+                      ? `<span class="sov-sentiment-cell na"><b>N/A</b><small>No sentiment data available for this LLM.</small></span>`
+                      : `<span class="sov-sentiment-cell">
+                          <span class="sov-sentiment-cell-top">
+                            <b class="sov-sentiment-score ${score >= 60 ? "pos" : "neg"}">${score}%</b>
+                            <i aria-hidden="true"><em></em><em></em><em></em><em></em><em></em></i>
+                          </span>
+                          <span class="sov-sentiment-mini-bar" style="background:linear-gradient(90deg,#10b981 0 ${score}%,#ef4444 ${score}% 100%)"></span>
+                          <small><span><b></b>Pos: ${score}%</span><span><b></b>Neg: ${100 - score}%</span></small>
+                        </span>`,
+                  )
+                  .join("")}
+              </div>
+            `,
+          )
+          .join("")}
+      </div>
+    </section>
+  `;
+}
+
+const sentimentModels = [
+  ["ChatGPT", "openai-color.svg"],
+  ["Perplexity", "perplexity-color-icon.svg"],
+  ["Gemini", "gemini-color.svg"],
+  ["Claude", "claude-ai-icon.png"],
+  ["AI Mode", "ai_mode_img.png"],
+];
+
+const sentimentMatrix = [
+  [100, 90, 94, 100, 94],
+  [88, 82, 90, 85, 80],
+  [null, 76, 70, null, 65],
+  [null, 68, null, null, 60],
+  [null, null, 55, null, null],
+];
+
+let competitorsCharts = null;
+function initCompetitorsCharts() {
+  if (competitorsCharts) return;
+
+  const rankingTotal = bankCompetitors.reduce(
+    (sum, brand) => sum + Math.max(brand.top10Ranking, 0),
+    0,
+  );
+
+  const brandMentions = echarts.init(
+    document.getElementById("brandMentionsChart"),
+  );
+  brandMentions.setOption({
+    grid: { left: 58, right: 42, top: 12, bottom: 28 },
+    tooltip: { trigger: "item" },
+    xAxis: {
+      type: "value",
+      splitLine: { lineStyle: { type: "dashed", color: "#e2e8f0" } },
+      axisLabel: { color: "#94a3b8", fontSize: 10 },
+      axisLine: { show: false },
+      axisTick: { show: false },
+    },
+    yAxis: {
+      type: "category",
+      data: bankCompetitors.map((b) => b.name),
+      inverse: true,
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: {
+        color: "#334155",
+        fontSize: 11,
+        fontWeight: 600,
+        formatter: (value) => value.replace("Project ", ""),
+      },
+    },
+    series: [
+      {
+        type: "bar",
+        data: bankCompetitors.map((b) => ({
+          value: b.mentions,
+          itemStyle: { color: b.color, borderRadius: [0, 8, 8, 0] },
+        })),
+        barWidth: 16,
+        label: {
+          show: true,
+          position: "right",
+          color: "#334155",
+          fontWeight: 600,
+        },
+      },
+    ],
+  });
+
+  const aiOverviewPerf = echarts.init(
+    document.getElementById("aiOverviewPerfChart"),
+  );
+  aiOverviewPerf.setOption({
+    grid: { left: 36, right: 14, top: 20, bottom: 42 },
+    tooltip: { trigger: "item" },
+    xAxis: {
+      type: "category",
+      data: bankCompetitors.map((b) => b.name),
+      axisLabel: {
+        color: "#64748b",
+        fontSize: 10,
+        interval: 0,
+        formatter: (value) => value.replace("Project ", ""),
+      },
+      axisLine: { lineStyle: { color: "#e5e7eb" } },
+      axisTick: { show: false },
+    },
+    yAxis: {
+      type: "value",
+      max: bankCompetitors[0].aioTotal,
+      splitLine: { lineStyle: { type: "dashed", color: "#e2e8f0" } },
+      axisLabel: { color: "#94a3b8", fontSize: 10 },
+      axisLine: { show: false },
+      axisTick: { show: false },
+    },
+    series: [
+      {
+        type: "bar",
+        data: bankCompetitors.map((b) => ({
+          value: b.aiOverview,
+          itemStyle: {
+            color: {
+              type: "linear",
+              x: 0,
+              y: 0,
+              x2: 0,
+              y2: 1,
+              colorStops: [
+                { offset: 0, color: b.color },
+                { offset: 1, color: `${b.color}cc` },
+              ],
+            },
+            borderRadius: [6, 6, 0, 0],
+            shadowBlur: 8,
+            shadowColor: `${b.color}40`,
+          },
+        })),
+        barWidth: 26,
+        label: {
+          show: true,
+          position: "top",
+          color: "#334155",
+          fontSize: 10,
+          fontWeight: 700,
+        },
+        animationEasing: "elasticOut",
+      },
+    ],
+  });
+
+  const top10Ranking = echarts.init(
+    document.getElementById("top10RankingChart"),
+  );
+  top10Ranking.setOption({
+    tooltip: { trigger: "item" },
+    title: {
+      text: rankingTotal.toLocaleString(),
+      subtext: "TOTAL MENTIONS",
+      left: "center",
+      top: "38%",
+      textStyle: { color: "#0f172a", fontSize: 18, fontWeight: 800 },
+      subtextStyle: { color: "#94a3b8", fontSize: 9, fontWeight: 600 },
+    },
+    series: [
+      {
+        type: "pie",
+        center: ["50%", "48%"],
+        radius: ["46%", "70%"],
+        itemStyle: { borderColor: "#fff", borderWidth: 3, borderRadius: 6 },
+        label: {
+          color: "#334155",
+          formatter: "{c}\n{d}%",
+          fontSize: 10,
+          fontWeight: 700,
+        },
+        data: bankCompetitors.map((b) => ({
+          value: Math.max(b.top10Ranking, 1),
+          name: b.name,
+          itemStyle: { color: b.color },
+        })),
+      },
+    ],
+  });
+
+  const llmPerformance = echarts.init(
+    document.getElementById("llmPerformanceChart"),
+  );
+  const llmSeriesDefs = [
+    ["ChatGPT", "chatgpt", "#49ca90"],
+    ["Perplexity", "perplexity", "#1dd5d8"],
+    ["Gemini", "gemini", "#44abef"],
+    ["DeepSeek", "deepseek", "#2458d8"],
+    ["Claude", "claude", "#f97316"],
+    ["AI Mode", "aiMode", "#8b5cf6"],
+  ];
+  llmPerformance.setOption({
+    grid: { left: 40, right: 16, top: 40, bottom: 60 },
+    tooltip: { trigger: "axis" },
+    legend: { bottom: 0, textStyle: { color: "#64748b", fontSize: 11 } },
+    xAxis: {
+      type: "category",
+      data: bankCompetitors.map((b) => b.name),
+      axisLabel: {
+        color: "#334155",
+        fontSize: 10,
+        interval: 0,
+        formatter: (value) => value.replace("Project ", ""),
+      },
+      axisLine: { lineStyle: { color: "#e5e7eb" } },
+    },
+    yAxis: {
+      type: "value",
+      name: "Mentions",
+      splitLine: { lineStyle: { type: "dashed", color: "#cbd5e1" } },
+    },
+    series: llmSeriesDefs.map(([name, key, color]) => ({
+      name,
+      type: "bar",
+      data: bankCompetitors.map((b) => b[key]),
+      itemStyle: { color, borderRadius: [4, 4, 0, 0] },
+    })),
+  });
+
+  competitorsCharts = {
+    brandMentions,
+    aiOverviewPerf,
+    top10Ranking,
+    llmPerformance,
+  };
+
+  observeChartResize(
+    brandMentions,
+    document.getElementById("brandMentionsChart"),
+  );
+  observeChartResize(
+    aiOverviewPerf,
+    document.getElementById("aiOverviewPerfChart"),
+  );
+  observeChartResize(
+    top10Ranking,
+    document.getElementById("top10RankingChart"),
+  );
+  observeChartResize(
+    llmPerformance,
+    document.getElementById("llmPerformanceChart"),
+  );
+
+  window.addEventListener("resize", () => {
+    if (!competitorsCharts) return;
+    Object.values(competitorsCharts).forEach((chart) => chart.resize());
+  });
+}
+
+function showDashboardSubview(view) {
+  const isCompetitors = view === "competitors";
+  el.dashboardMainView.hidden = isCompetitors;
+  el.competitorsPage.hidden = !isCompetitors;
+  if (el.dashboardBrandSelect) {
+    el.dashboardBrandSelect.innerHTML = isCompetitors
+      ? `<option>Competitors (3)</option>`
+      : `<option>Project Atlas</option>`;
+  }
+
+  document.querySelectorAll("#dashboardSubTabs button").forEach((button) => {
+    button.classList.toggle("active", button.dataset.subview === view);
+  });
+
+  if (isCompetitors) {
+    setTimeout(() => {
+      initCompetitorsCharts();
+      window.dispatchEvent(new Event("resize"));
+    }, 60);
+  }
+}
+
+function chartLineGradient(context, color) {
+  const { chart } = context;
+  const area = chart.chartArea;
+  if (!area) return `${color}16`;
+  const gradient = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+  gradient.addColorStop(0, `${color}26`);
+  gradient.addColorStop(0.55, `${color}12`);
+  gradient.addColorStop(1, `${color}00`);
+  return gradient;
+}
+
+function makeCharts() {
+  Chart.defaults.font.family = "Poppins";
+  Chart.defaults.color = "#64748b";
+
+  const gaugeChart = echarts.init(document.getElementById("visibilityGauge"));
+  const gaugeValue = Math.round(
+    modelData.reduce((sum, item) => sum + item.value, 0) / modelData.length,
+  );
+  const gaugeMax = 100;
+  const gaugePanelImageUrl =
+    "https://echarts.apache.org/examples/data/asset/img/custom-gauge-panel.png";
+  const gaugeHeight = 128;
+  const renderDashboardGauge = (params, api) => {
+    const valOnRadian = api.value(1);
+    const coords = api.coord([api.value(0), valOnRadian]);
+    const polarEndRadian = coords[3];
+    const radius = gaugeHeight / 2;
+    const imageStyle = {
+      image: gaugePanelImageUrl,
+      x: params.coordSys.cx - radius,
+      y: params.coordSys.cy - radius,
+      width: gaugeHeight,
+      height: gaugeHeight,
+    };
+    const convertToPolarPoint = (pointRadius, radian) => [
+      Math.cos(radian) * pointRadius + params.coordSys.cx,
+      -Math.sin(radian) * pointRadius + params.coordSys.cy,
+    ];
+    const pointerPoints = [
+      convertToPolarPoint(radius, polarEndRadian),
+      convertToPolarPoint(radius, polarEndRadian + Math.PI * 0.03),
+      convertToPolarPoint(radius * 0.2, polarEndRadian),
+    ];
+
+    return {
+      type: "group",
+      children: [
+        {
+          type: "image",
+          style: imageStyle,
+          clipPath: {
+            type: "sector",
+            shape: {
+              cx: params.coordSys.cx,
+              cy: params.coordSys.cy,
+              r: radius,
+              r0: radius * 0.85,
+              startAngle: 0,
+              endAngle: -polarEndRadian,
+            },
+          },
+        },
+        {
+          type: "image",
+          style: imageStyle,
+          clipPath: { type: "polygon", shape: { points: pointerPoints } },
+        },
+        {
+          type: "circle",
+          shape: {
+            cx: params.coordSys.cx,
+            cy: params.coordSys.cy,
+            r: radius * 0.7,
+          },
+          style: {
+            fill: "#ffffff",
+            shadowBlur: 20,
+            shadowOffsetX: 0,
+            shadowOffsetY: 0,
+            shadowColor: "rgba(76,107,167,0.35)",
+          },
+        },
+        {
+          type: "text",
+          style: {
+            text: `${Math.round((valOnRadian / gaugeMax) * 100)}%`,
+            fontSize: 20,
+            fontWeight: 800,
+            x: params.coordSys.cx,
+            y: params.coordSys.cy,
+            fill: "rgb(0,50,190)",
+            align: "center",
+            verticalAlign: "middle",
+          },
+        },
+      ],
+    };
+  };
+
+  gaugeChart.setOption({
+    animationEasing: "quarticInOut",
+    animationDuration: 1000,
+    animationDurationUpdate: 1000,
+    animationEasingUpdate: "quarticInOut",
+    dataset: {
+      source: [[1, gaugeValue]],
+    },
+    angleAxis: {
+      type: "value",
+      startAngle: 0,
+      show: false,
+      min: 0,
+      max: gaugeMax,
+    },
+    radiusAxis: {
+      type: "value",
+      show: false,
+    },
+    polar: {},
+    series: [
+      {
+        type: "custom",
+        coordinateSystem: "polar",
+        renderItem: renderDashboardGauge,
+      },
+    ],
+  });
+
+  const llmChart = echarts.init(el.llmChart);
+  const llmAxisLabels = modelData.map((item) => item.name);
+  llmChart.setOption({
+    tooltip: {
+      trigger: "item",
+      position(point, params, dom, rect, size) {
+        const [mouseX, mouseY] = point;
+        const { contentSize, viewSize } = size;
+        const left = Math.min(mouseX + 20, viewSize[0] - contentSize[0]);
+        const top = Math.min(mouseY, viewSize[1] - contentSize[1]);
+        return [left, top];
+      },
+    },
+    legend: { show: false },
+    grid: { left: 40, right: 8, top: 8, bottom: 16 },
+    xAxis: {
+      type: "value",
+      max: 100,
+      splitNumber: 5,
+      axisLabel: { color: "#6b7280", fontSize: 10 },
+      splitLine: { lineStyle: { color: "rgba(148,163,184,0.28)" } },
+      axisLine: { lineStyle: { color: "#d1d5db" } },
+      axisTick: { show: false },
+    },
+    yAxis: {
+      type: "category",
+      inverse: true,
+      data: llmAxisLabels,
+      axisLabel: {
+        formatter(value) {
+          const iconMapping = {
+            ChatGPT: "{ChatGPT| }",
+            Perplexity: "{Perplexity| }",
+            Gemini: "{Gemini| }",
+            DeepSeek: "{DeepSeek| }",
+            Claude: "{Claude| }",
+            "AI Mode": "{AIMode| }",
+          };
+          return iconMapping[value] || value;
+        },
+        rich: {
+          ChatGPT: {
+            height: 21,
+            width: 21,
+            align: "center",
+            verticalAlign: "middle",
+            backgroundColor: { image: TFS_ASSETS + "openai-color.svg" },
+          },
+          Perplexity: {
+            height: 21,
+            width: 21,
+            align: "center",
+            verticalAlign: "middle",
+            backgroundColor: {
+              image: TFS_ASSETS + "perplexity-color-icon.svg",
+            },
+          },
+          Gemini: {
+            height: 21,
+            width: 21,
+            align: "center",
+            verticalAlign: "middle",
+            backgroundColor: { image: TFS_ASSETS + "gemini-color.svg" },
+          },
+          DeepSeek: {
+            height: 21,
+            width: 21,
+            align: "center",
+            verticalAlign: "middle",
+            backgroundColor: { image: TFS_ASSETS + "deepseek-color.svg" },
+          },
+          Claude: {
+            height: 21,
+            width: 21,
+            align: "center",
+            verticalAlign: "middle",
+            backgroundColor: { image: TFS_ASSETS + "claude-ai-icon.png" },
+          },
+          AIMode: {
+            height: 21,
+            width: 21,
+            align: "center",
+            verticalAlign: "middle",
+            backgroundColor: { image: TFS_ASSETS + "ai_mode_img.png" },
+          },
+        },
+      },
+      axisLine: { show: false },
+      axisTick: { show: false },
+    },
+    series: [
+      {
+        data: modelData.map((item) => item.value),
+        type: "bar",
+        barWidth: 16,
+        showBackground: true,
+        backgroundStyle: { color: "rgba(180, 180, 180, 0.3)" },
+        color: "#1d4ed8",
+        label: { show: false },
+      },
+    ],
+  });
+
+  new Chart(document.getElementById("trendChart"), {
+    type: "line",
+    data: {
+      labels: [
+        "Jan 09, 2026",
+        "Feb 09, 2026",
+        "Mar 09, 2026",
+        "Apr 09, 2026",
+        "May 09, 2026",
+        "Jun 09, 2026",
+        "Jul 09, 2026",
+      ],
+      datasets: [
+        {
+          label: "ChatGPT",
+          data: [38, 45, 43, 52, 50, 57, 62],
+          borderColor: "#2458d8",
+          backgroundColor: (context) => chartLineGradient(context, "#2458d8"),
+          fill: true,
+          tension: 0.24,
+          pointRadius: 2,
+        },
+        {
+          label: "Gemini",
+          data: [31, 37, 35, 42, 46, 44, 55],
+          borderColor: "#8b5cf6",
+          backgroundColor: (context) => chartLineGradient(context, "#8b5cf6"),
+          fill: true,
+          tension: 0.24,
+          pointRadius: 2,
+        },
+        {
+          label: "Perplexity",
+          data: [55, 52, 62, 59, 70, 68, 78],
+          borderColor: "#f59e0b",
+          backgroundColor: (context) => chartLineGradient(context, "#f59e0b"),
+          fill: true,
+          tension: 0.24,
+          pointRadius: 2,
+        },
+        {
+          label: "Claude",
+          data: [22, 30, 27, 38, 35, 49, 58],
+          borderColor: "#ef4444",
+          backgroundColor: (context) => chartLineGradient(context, "#ef4444"),
+          fill: true,
+          tension: 0.24,
+          pointRadius: 2,
+        },
+        {
+          label: "DeepSeek",
+          data: [40, 43, 49, 46, 56, 61, 65],
+          borderColor: "#06b6d4",
+          backgroundColor: (context) => chartLineGradient(context, "#06b6d4"),
+          fill: true,
+          tension: 0.24,
+          pointRadius: 2,
+        },
+        {
+          label: "AI Mode",
+          data: [12, 18, 16, 23, 28, 25, 36],
+          borderColor: "#10b981",
+          backgroundColor: (context) => chartLineGradient(context, "#10b981"),
+          fill: true,
+          tension: 0.24,
+          pointRadius: 2,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { maxRotation: 0, autoSkip: false },
+        },
+        y: {
+          min: 0,
+          max: 100,
+          border: { display: false },
+          grid: { color: "#eef3fb" },
+          ticks: { stepSize: 10 },
+        },
+      },
+    },
+  });
+
+  window.addEventListener("resize", () => {
+    gaugeChart.resize();
+    llmChart.resize();
+  });
+
+  // Deterministic fix for ECharts sizing itself before layout has settled
+  // (flex growth, webfont swap, etc.): watch the actual container boxes and
+  // resize the chart whenever their real pixel size changes, instead of
+  // guessing with timers.
+  observeChartResize(gaugeChart, document.getElementById("visibilityGauge"));
+  observeChartResize(llmChart, el.llmChart);
+  requestAnimationFrame(() => {
+    gaugeChart.resize();
+    llmChart.resize();
+    setTimeout(() => {
+      gaugeChart.resize();
+      llmChart.resize();
+    }, 120);
+  });
+}
+
+function observeChartResize(chart, container) {
+  if (!chart || !container || typeof ResizeObserver === "undefined") return;
+  let frame = null;
+  const ro = new ResizeObserver(() => {
+    if (frame) cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => chart.resize());
+  });
+  ro.observe(container);
+}
+
+function metricCards(metrics) {
+  return `
+    <div class="mock-kpis">
+      ${metrics
+        .map(
+          ([label, value, delta]) => `
+          <div class="mock-kpi">
+            <span>${label}</span>
+            <strong>${value}</strong>
+            <small>${delta}</small>
+          </div>
+        `,
+        )
+        .join("")}
+    </div>
+  `;
+}
+
+const reportLiftBrandEnhancements = `
+  <style>
+    .sidebar .brand.reportlift-brand {
+      padding: 0 8px 18px;
+    }
+    .sidebar .brand.reportlift-brand img {
+      display: block;
+      width: 156px;
+      height: 48px;
+      border-radius: 6px;
+      object-fit: contain;
+      background: #fff;
+    }
+  </style>
+  <script>
+    (() => {
+      const brand = document.querySelector(".sidebar .brand");
+      if (!brand) return;
+      brand.classList.add("reportlift-brand");
+      brand.innerHTML = '<img src="${TFS_ASSETS}RL_V2.1.jpg" alt="ReportLift">';
+    })();
+  </script>
+`;
+
+function hydrateReportLiftFrame() {
+  const frame = el.pagePreview?.querySelector("[data-reportlift-inline]");
+  const source = document.getElementById("reportlift-inline-document");
+  if (!frame || !source) return;
+
+  try {
+    const documentHtml = JSON.parse(source.textContent);
+    frame.srcdoc = documentHtml.replace(
+      "</body>",
+      reportLiftBrandEnhancements + "</body>",
+    );
+  } catch (error) {
+    console.warn("Unable to load inline ReportLift document", error);
+  }
+}
+
+const contentLiftFilterEnhancements = `
+  <style>
+    .topbar .brand.text-brand {
+      width: 154px;
+      min-width: 154px;
+    }
+    .topbar .brand.text-brand img {
+      display: block;
+      width: 142px;
+      height: 48px;
+      object-fit: contain;
+    }
+    #marketplace .chip { position: relative; }
+    #marketplace .chip.filter-active {
+      border-color: #f97316;
+      background: #fff7ed;
+      color: #9a3412;
+    }
+    .filter-popover {
+      position: fixed;
+      z-index: 1000;
+      width: 220px;
+      padding: 8px;
+      border: 1px solid #dbe1e8;
+      border-radius: 9px;
+      background: #fff;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, .16);
+    }
+    .filter-popover-title {
+      padding: 6px 8px 8px;
+      color: #64748b;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .filter-popover button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 32px;
+      padding: 6px 9px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #1f2937;
+      font-size: 11px;
+      text-align: left;
+    }
+    .filter-popover button:hover { background: #f8fafc; }
+    .filter-popover button.selected {
+      background: #fff7ed;
+      color: #c2410c;
+      font-weight: 700;
+    }
+    .filter-popover button.selected::after { content: "✓"; }
+  </style>
+  <script>
+    (() => {
+      const contentLiftBrand = document.querySelector(".topbar .brand.text-brand");
+      if (contentLiftBrand) {
+        contentLiftBrand.innerHTML = '<img src="${TFS_ASSETS}Light with BG.svg" alt="ContentLift">';
+      }
+      const optionSets = [
+        ["Any price", "$0–$100", "$101–$200", "$201–$350", "$350+"],
+        ["Any language", "English", "Spanish", "Portuguese", "Polish"],
+        ["Any country", "United States", "India", "United Kingdom", "New Zealand", "Brazil"],
+        ["Any category", "Business", "Technology", "Travel", "News / Media", "Sports"],
+        ["Any backlink", "Guest post", "Citations", "Homepage link", "Sitewide link"],
+        ["No preference", "No-follow only", "Do-follow allowed"],
+        ["No preference", "Sponsored only", "Non-sponsored"],
+        ["Any DR", "DR 0–30", "DR 31–50", "DR 51–70", "DR 71–100"],
+        ["Any DA", "DA 0–30", "DA 31–50", "DA 51–70", "DA 71–100"],
+        ["Any AS", "AS 0–30", "AS 31–50", "AS 51–70", "AS 71–100"],
+        ["Any traffic", "0–1K visits", "1K–10K visits", "10K–100K visits", "100K+ visits"],
+        ["Any keywords", "0–1K keywords", "1K–10K keywords", "10K–100K keywords", "100K+ keywords"],
+        ["Any domains", "0–100 domains", "101–1K domains", "1K–10K domains", "10K+ domains"]
+      ];
+      const chips = [...document.querySelectorAll("#marketplace .filters .chip")];
+      let popover;
+
+      const closePopover = () => {
+        popover?.remove();
+        popover = null;
+        chips.forEach((chip) => chip.setAttribute("aria-expanded", "false"));
+      };
+
+      chips.forEach((chip, index) => {
+        const title = chip.querySelector(".filter-name")?.textContent.trim()
+          || chip.querySelector("b")?.textContent.trim()
+          || "Filter";
+        chip.dataset.filterLabel = title;
+        chip.dataset.filterValue = optionSets[index]?.[0] || "Any";
+        chip.setAttribute("aria-haspopup", "listbox");
+        chip.setAttribute("aria-expanded", "false");
+        chip.addEventListener("click", (event) => {
+          event.stopPropagation();
+          if (popover?.dataset.owner === String(index)) {
+            closePopover();
+            return;
+          }
+          closePopover();
+          const options = optionSets[index] || ["Any"];
+          popover = document.createElement("div");
+          popover.className = "filter-popover";
+          popover.dataset.owner = String(index);
+          popover.setAttribute("role", "listbox");
+          popover.innerHTML = '<div class="filter-popover-title">' + title + '</div>' +
+            options.map((option) => '<button type="button" role="option"' +
+              (option === chip.dataset.filterValue ? ' class="selected"' : '') + '>' + option + '</button>').join("");
+          document.body.appendChild(popover);
+          const rect = chip.getBoundingClientRect();
+          const left = Math.min(rect.left, innerWidth - 228);
+          popover.style.left = Math.max(8, left) + "px";
+          popover.style.top = Math.min(rect.bottom + 6, innerHeight - popover.offsetHeight - 8) + "px";
+          chip.setAttribute("aria-expanded", "true");
+          popover.querySelectorAll("button").forEach((optionButton, optionIndex) => {
+            optionButton.addEventListener("click", (optionEvent) => {
+              optionEvent.stopPropagation();
+              const value = options[optionIndex];
+              chip.dataset.filterValue = value;
+              chip.classList.toggle("filter-active", optionIndex !== 0);
+              chip.title = title + ": " + value;
+              if (chip.classList.contains("metric-chip")) {
+                const range = chip.querySelector(".filter-range");
+                if (range) range.textContent = optionIndex === 0 ? "from 0 to ∞" : value.replace(/^[A-Z]+\\s*/, "");
+              } else if (chip.querySelector("b")) {
+                [...chip.childNodes].filter((node) => node.nodeType === 3).forEach((node) => node.remove());
+                if (optionIndex !== 0) chip.append(" " + value);
+              }
+              closePopover();
+            });
+          });
+        });
+      });
+      document.addEventListener("click", closePopover);
+      addEventListener("resize", closePopover);
+      addEventListener("scroll", closePopover, true);
+    })();
+  </script>
+`;
+
+function hydrateContentLiftFrame() {
+  const frame = el.pagePreview?.querySelector("[data-contentlift-inline]");
+  const source = document.getElementById("contentlift-inline-document");
+  if (!frame || !source) return;
+
+  try {
+    const documentHtml = JSON.parse(source.textContent);
+    frame.srcdoc = documentHtml.replace(
+      "</body>",
+      contentLiftFilterEnhancements + "</body>",
+    );
+  } catch (error) {
+    console.warn("Unable to load inline ContentLift document", error);
+  }
+}
+
+let aiArenaDocumentPromise;
+
+const aiArenaBrandEnhancements = `
+  <style>
+    .top .brand.ai-arena-brand {
+      width: 154px;
+      min-width: 154px;
+    }
+    .top .brand.ai-arena-brand img {
+      display: block;
+      width: 146px;
+      height: 48px;
+      object-fit: contain;
+    }
+  </style>
+  <script>
+    (() => {
+      const brand = document.querySelector(".top .brand");
+      if (!brand) return;
+      brand.classList.add("ai-arena-brand");
+      brand.innerHTML = '<img src="${TFS_ASSETS}AI_V2.2.jpg" alt="AI Arena">';
+    })();
+  </script>
+`;
+
+async function getEmbeddedAiArenaDocument() {
+  if (aiArenaDocumentPromise) return aiArenaDocumentPromise;
+
+  aiArenaDocumentPromise = (async () => {
+    const source = document.getElementById("ai-arena-inline-document");
+    if (!source) throw new Error("Embedded AI Arena document is missing");
+    if (!("DecompressionStream" in window)) {
+      throw new Error("This browser cannot decompress the embedded AI Arena");
+    }
+
+    const encoded = source.textContent.replace(/\s+/g, "");
+    const binary = atob(encoded);
+    const compressed = Uint8Array.from(binary, (character) =>
+      character.charCodeAt(0),
+    );
+    const stream = new Blob([compressed])
+      .stream()
+      .pipeThrough(new DecompressionStream("gzip"));
+    const documentHtml = await new Response(stream).text();
+    return documentHtml.replace(
+      "</body>",
+      aiArenaBrandEnhancements + "</body>",
+    );
+  })();
+
+  return aiArenaDocumentPromise;
+}
+
+async function hydrateAiArenaFrame() {
+  const frame = el.pagePreview?.querySelector("[data-ai-arena-inline]");
+  if (!frame) return;
+
+  try {
+    frame.srcdoc = await getEmbeddedAiArenaDocument();
+  } catch (error) {
+    console.error("Unable to load embedded AI Arena document", error);
+  }
+}
+
+const trackedBrands = [
+  { name: "Project Atlas", short: "A", color: "#2458d8" },
+  { name: "Project Helix", short: "H", color: "#22c55e" },
+  { name: "Project Nova", short: "N", color: "#8b5cf6" },
+  { name: "Project Orion", short: "O", color: "#f59e0b" },
+];
+
+function normalizeTesseractPreview(pageId) {
+  const allowedNames = new Set(trackedBrands.map((brand) => brand.name));
+  const removeUntracked = (selector) => {
+    el.pagePreview.querySelectorAll(selector).forEach((node) => {
+      const name = trackedBrands.find((brand) =>
+        node.textContent.includes(brand.name),
+      );
+      if (!name) node.remove();
+    });
+  };
+
+  if (pageId === "prompts") {
+    const promptMetrics = {
+      "Project Atlas": { total: 37, models: [7, 9, 8, 6, 7] },
+      "Project Helix": { total: 29, models: [5, 7, 6, 5, 6] },
+      "Project Nova": { total: 24, models: [4, 6, 5, 4, 5] },
+      "Project Orion": { total: 19, models: [3, 5, 4, 3, 4] },
+    };
+    removeUntracked(".prompt-brand-card");
+    removeUntracked(".prompt-brand-tabs > span");
+    el.pagePreview.querySelectorAll(".prompt-brand-card").forEach((card) => {
+      const name = [...allowedNames].find((brand) =>
+        card.textContent.includes(brand),
+      );
+      const metric = promptMetrics[name];
+      if (!metric) return;
+      const total = card.querySelector(".prompt-brand-total strong");
+      const progress = card.querySelector(".prompt-brand-progress b");
+      const counts = card.querySelectorAll(".prompt-model-counts span");
+      if (total) total.textContent = `${metric.total}/75`;
+      if (progress)
+        progress.style.width = `${Math.round((metric.total / 75) * 100)}%`;
+      counts.forEach((count, index) => {
+        const image = count.querySelector("img");
+        count.replaceChildren(
+          ...(image
+            ? [image, String(metric.models[index])]
+            : [String(metric.models[index])]),
+        );
+      });
+    });
+  }
+
+  if (pageId === "ai-overview") {
+    const metricValues = [
+      {
+        "Project Atlas": 16,
+        "Project Helix": 22,
+        "Project Nova": 12,
+        "Project Orion": 9,
+      },
+      {
+        "Project Atlas": 17,
+        "Project Helix": 19,
+        "Project Nova": 14,
+        "Project Orion": 12,
+      },
+      {
+        "Project Atlas": 46,
+        "Project Helix": 52,
+        "Project Nova": 38,
+        "Project Orion": 34,
+      },
+    ];
+    el.pagePreview
+      .querySelectorAll(".aio-metric-card")
+      .forEach((card, cardIndex) => {
+        const seen = new Set();
+        card.querySelectorAll(".aio-benchmark-row").forEach((row) => {
+          const name = [...allowedNames].find((brand) =>
+            row.textContent.includes(brand),
+          );
+          if (!name || seen.has(name)) {
+            row.remove();
+            return;
+          }
+          seen.add(name);
+          const value = metricValues[cardIndex]?.[name] ?? 1;
+          const bar = row.querySelector("i");
+          const label = row.querySelector("strong");
+          if (bar) bar.style.width = `${value}%`;
+          if (label) label.textContent = `${value}/100`;
+        });
+      });
+  }
+
+  if (pageId === "ai-response") {
+    removeUntracked(".response-brand-tabs button");
+    el.pagePreview
+      .querySelectorAll(".response-prompt-card b")
+      .forEach((value, index) => {
+        if (value.textContent.trim() === "--")
+          value.textContent = String((index % 3) + 1);
+      });
+  }
+
+  if (pageId === "brand-sov") {
+    const rows = [...el.pagePreview.querySelectorAll(".brand-sov-row")];
+    const values = [
+      { rank: 1, sov: 35, sources: 42 },
+      { rank: 2, sov: 28, sources: 34 },
+      { rank: 3, sov: 22, sources: 27 },
+      { rank: 4, sov: 15, sources: 19 },
+    ];
+    rows.forEach((row, index) => {
+      if (index >= trackedBrands.length) {
+        row.remove();
+        return;
+      }
+      const brand = trackedBrands[index];
+      const metric = values[index];
+      const favicon = row.querySelector(".brand-favicon");
+      const name = row.querySelector(".brand-cell strong");
+      const domain = row.querySelector(".brand-cell small");
+      const rank = row.querySelector(".rank-cell");
+      const sov = row.querySelector(".sov-cell strong");
+      const bar = row.querySelector(".sov-cell b");
+      const sources = row.querySelector(".sources-cell strong");
+      if (favicon) favicon.textContent = brand.short;
+      if (name) name.textContent = brand.name;
+      if (domain)
+        domain.textContent = `${brand.name.toLowerCase().replace(/\s+/g, "-")}.com`;
+      if (rank) rank.textContent = metric.rank;
+      if (sov) sov.textContent = `${metric.sov}%`;
+      if (bar) bar.style.width = `${metric.sov}%`;
+      if (sources) sources.textContent = metric.sources;
+    });
+    const pagination = el.pagePreview.querySelector(".brand-sov-pagination");
+    if (pagination) {
+      const spans = pagination.querySelectorAll("span");
+      const page = pagination.querySelector("strong");
+      if (spans[1]) spans[1].textContent = "Total Items: 4";
+      if (page) page.textContent = "Page 1 of 1";
+    }
+  }
+
+  const compactNumber = (rawValue) => {
+    const value = Number(rawValue.replace(/,/g, ""));
+    if (!Number.isFinite(value) || value < 1000) return rawValue;
+    const compact = (value / 1000)
+      .toFixed(value >= 10000 ? 0 : 1)
+      .replace(/\.0$/, "");
+    return `${compact}K`;
+  };
+  const walker = document.createTreeWalker(
+    el.pagePreview,
+    NodeFilter.SHOW_TEXT,
+  );
+  while (walker.nextNode()) {
+    walker.currentNode.nodeValue = walker.currentNode.nodeValue.replace(
+      /\b\d{1,3}(?:,\d{3})+\b/g,
+      compactNumber,
+    );
+  }
+}
+
+function hydratePerformanceHistory() {
+  const root = el.pagePreview.querySelector(".performance-page");
+  if (!root) return;
+
+  const reportingYear = 2026;
+  // const today = new Date("2026-12-01T12:00:00");
+  const today = new Date();
+  const currentMonthIndex =
+    today.getFullYear() < reportingYear
+      ? -1
+      : today.getFullYear() > reportingYear
+        ? 11
+        : today.getMonth();
+  const completeMonthData = [
+    [12, 16, 10, 14, 8, 5],
+    [18, 22, 14, 19, 12, 8],
+    [24, 30, 20, 26, 17, 11],
+    [30, 38, 25, 33, 22, 15],
+    [39, 50, 34, 44, 30, 20],
+    [48, 61, 43, 54, 41, 28],
+    [62, 78, 55, 65, 58, 36],
+    [55, 70, 49, 61, 53, 33],
+    [51, 66, 46, 58, 49, 30],
+    [59, 74, 52, 63, 55, 38],
+    [57, 71, 50, 60, 52, 35],
+    [64, 80, 57, 67, 60, 40],
+  ];
+  const monthData = completeMonthData.map((values, monthIndex) =>
+    monthIndex <= currentMonthIndex ? values : values.map(() => 0),
+  );
+  const colors = [
+    "#2563eb",
+    "#8b5cf6",
+    "#10b981",
+    "#ef4444",
+    "#f97316",
+    "#64748b",
+  ];
+  const bars = root.querySelector(".performance-month-bars");
+  if (bars) {
+    bars.style.gridTemplateColumns = `repeat(${monthData.length}, minmax(0, 1fr))`;
+    bars.innerHTML = monthData
+      .map(
+        (values, monthIndex) => `
+          <div class="performance-month-stack" aria-label="Month ${monthIndex + 1}: ${values.reduce((sum, value) => sum + value, 0)} mentions">
+            ${values
+              .map(
+                (value, index) =>
+                  `<span style="height:${value ? Math.max(6, value * 0.5) : 0}px;background:${colors[index]}"></span>`,
+              )
+              .join("")}
+          </div>`,
+      )
+      .join("");
+  }
+
+  const modelIcons = [
+    "./assets/openai-color.svg",
+    "./assets/perplexity-color-icon.svg",
+    "./assets/gemini-color.svg",
+    "./assets/deepseek-color.svg",
+    "./assets/claude-ai-icon.png",
+    "./assets/ai_mode_img.png",
+  ];
+  const visibleMonthData = completeMonthData.slice(0, currentMonthIndex + 1);
+  const annualTotals = modelIcons.map((_, modelIndex) =>
+    visibleMonthData.reduce(
+      (sum, monthValues) => sum + monthValues[modelIndex],
+      0,
+    ),
+  );
+  const annualGrandTotal = annualTotals.reduce((sum, value) => sum + value, 0);
+  const annualMax = Math.max(...annualTotals, 1);
+  const annualTotalLabel = root.querySelector(".annual-total strong");
+  if (annualTotalLabel) {
+    annualTotalLabel.textContent = annualGrandTotal.toLocaleString();
+  }
+  root.querySelectorAll(".annual-model-row").forEach((row, modelIndex) => {
+    const value = annualTotals[modelIndex] ?? 0;
+    const valueLabel = row.querySelector(":scope > strong");
+    const percentageLabel = row.querySelector(":scope > em");
+    const progressBar = row.querySelector("div > span");
+    if (valueLabel) valueLabel.textContent = value.toLocaleString();
+    if (percentageLabel) {
+      const percentage = annualGrandTotal
+        ? (value / annualGrandTotal) * 100
+        : 0;
+      percentageLabel.textContent = `(${percentage.toFixed(1)}%)`;
+    }
+    if (progressBar) {
+      progressBar.style.width = `${(value / annualMax) * 100}%`;
+    }
+  });
+
+  root
+    .querySelectorAll(".performance-table-row:not(.performance-table-header)")
+    .forEach((row, rowIndex) => {
+      row
+        .querySelectorAll(".performance-month-cell")
+        .forEach((cell, monthIndex) => {
+          if (monthIndex > currentMonthIndex) {
+            cell.textContent = "—";
+            return;
+          }
+          const first = (rowIndex + monthIndex) % modelIcons.length;
+          const iconCount = (rowIndex + monthIndex) % 4 === 0 ? 2 : 1;
+          cell.innerHTML = Array.from(
+            { length: iconCount },
+            (_, offset) =>
+              `<img src="${modelIcons[(first + offset * 2) % modelIcons.length]}" alt="" />`,
+          ).join("");
+        });
+    });
+}
+
+function hydrateBrandShareOfVoice() {
+  const rows = el.pagePreview.querySelectorAll(".brand-sov-row");
+  if (!rows.length) return;
+
+  const percentages = [
+    3.3, 2.6, 2.5, 2.4, 2.4, 2.2, 2.0, 1.8, 1.8, 1.7, 1.7, 1.4, 1.3, 1.2, 1.1,
+    1.0, 0.9, 0.8, 0.7, 0.6,
+  ];
+  const citationCounts = [
+    28, 22, 21, 20, 20, 19, 17, 15, 15, 14, 14, 12, 11, 10, 9, 8, 7, 6, 5, 4,
+  ];
+
+  rows.forEach((row, index) => {
+    const value = percentages[index] ?? 0.5;
+    const valueLabel = row.querySelector(".sov-cell > strong");
+    const bar = row.querySelector(".sov-cell > div > b");
+    const citationLabel = row.querySelector(".sources-cell button > strong");
+    if (valueLabel) valueLabel.textContent = `${value.toFixed(1)}%`;
+    if (citationLabel) citationLabel.textContent = citationCounts[index] ?? 3;
+    if (bar) {
+      bar.style.width = `${value}%`;
+      bar.style.background = "linear-gradient(90deg, #7657f5, #8f6cff)";
+      bar.style.boxShadow = "none";
+    }
+  });
+}
+
+function renderPagePreview(page) {
+  const template = document.getElementById(`template-${page.id}`);
+
+  if (template) {
+    if (page.id !== "brand-sov" && brandCoverageTrendChart) {
+      brandCoverageTrendChart.destroy();
+      brandCoverageTrendChart = null;
+    }
+    if (page.id !== "prompts" && promptsTrendChart) {
+      promptsTrendChart.destroy();
+      promptsTrendChart = null;
+    }
+    if (page.id !== "ai-traffic" && aiTrafficFunnelChart) {
+      aiTrafficFunnelChart.dispose();
+      aiTrafficFunnelChart = null;
+    }
+    if (page.id !== "ai-overview" && aiOverviewCharts.length) {
+      disposeAiOverviewCharts();
+    }
+    if (page.id !== "generative-ai" && generativeAiTrendChart) {
+      generativeAiTrendChart.dispose();
+      generativeAiTrendChart = null;
+    }
+    el.pagePreview.replaceChildren(template.content.cloneNode(true));
+    if (page.id === "performance") {
+      hydratePerformanceHistory();
+    }
+    if (page.id === "brand-sov") {
+      hydrateBrandShareOfVoice();
+    }
+    if (page.id === "reportlift") {
+      requestAnimationFrame(hydrateReportLiftFrame);
+    }
+    if (page.id === "contentlift") {
+      requestAnimationFrame(hydrateContentLiftFrame);
+    }
+    if (page.id === "ai-arena") {
+      requestAnimationFrame(hydrateAiArenaFrame);
+    }
+    if (page.id === "brand-sov") {
+      requestAnimationFrame(initBrandCoverageTrendChart);
+    }
+    if (page.id === "prompts") {
+      requestAnimationFrame(initPromptsTrendChart);
+    }
+    if (page.id === "ai-traffic") {
+      requestAnimationFrame(initAiTrafficFunnelChart);
+    }
+    if (page.id === "ai-overview") {
+      requestAnimationFrame(initAiOverviewCharts);
+    }
+    if (page.id === "generative-ai") {
+      requestAnimationFrame(initGenerativeAiTrendChart);
+    }
+    return;
+  }
+
+  el.pagePreview.innerHTML = `
+    <article class="page-hero-panel">
+      <h2>${page.label} page summary</h2>
+      <p>${page.caption}</p>
+      <div class="preview-grid">
+        ${page.metrics
+          .map(
+            ([label, value, delta]) => `
+            <div class="preview-card">
+              <span>${label}</span>
+              <strong>${value}</strong>
+              <small>${delta}</small>
+            </div>
+          `,
+          )
+          .join("")}
+      </div>
+      <div class="preview-chart" aria-hidden="true">
+        <div class="preview-bars">
+          <div style="--w: 72%"></div>
+          <div style="--w: 48%"></div>
+          <div style="--w: 86%"></div>
+          <div style="--w: 61%"></div>
+        </div>
+      </div>
+    </article>
+    <aside class="page-side-panel">
+      <h2>What this page has</h2>
+      <p>Use this page when you need to understand ${page.label.toLowerCase()} performance for the selected project.</p>
+      <ul class="preview-list">
+        ${page.bullets.map((item) => `<li>${item}</li>`).join("")}
+      </ul>
+    </aside>
+  `;
+}
+
+function initPromptsTrendChart() {
+  const canvas = document.getElementById("promptsTrendChart");
+  if (!canvas || typeof Chart === "undefined") return;
+
+  const promptsHead = document.querySelector(".prompts-data-head");
+  if (promptsHead && !promptsHead.querySelector('[data-model="deepseek"]')) {
+    const deepSeekHead = document.createElement("span");
+    deepSeekHead.dataset.model = "deepseek";
+    deepSeekHead.innerHTML = `<img src="${TFS_ASSETS}deepseek-color.svg" alt="" />DeepSeek <i data-lucide="arrow-up-down"></i>`;
+    promptsHead.insertBefore(deepSeekHead, promptsHead.children[5]);
+
+    const deepSeekStates = [1, 1, 1, 0, 1, 1, 1, 0, 1, 1];
+    document.querySelectorAll(".prompts-data-row").forEach((row, index) => {
+      const cell = document.createElement("span");
+      cell.dataset.model = "deepseek";
+      cell.className = deepSeekStates[index]
+        ? "model-pill"
+        : "model-pill empty";
+      cell.innerHTML = deepSeekStates[index]
+        ? '<span class="prompt-brand-dot">A</span>'
+        : "-";
+      row.insertBefore(cell, row.children[5]);
+    });
+    lucide.createIcons();
+  }
+
+  if (promptsTrendChart) promptsTrendChart.destroy();
+
+  const series = [
+    ["ChatGPT", [38, 45, 43, 52, 50, 57, 62], "#2458d8"],
+    ["Perplexity", [55, 52, 62, 59, 70, 68, 78], "#f59e0b"],
+    ["Gemini", [31, 37, 35, 42, 46, 44, 55], "#8b5cf6"],
+    ["DeepSeek", [40, 43, 49, 46, 56, 61, 65], "#06b6d4"],
+    ["Claude", [22, 30, 27, 38, 35, 49, 58], "#ef4444"],
+    ["AI Mode", [12, 18, 16, 23, 28, 25, 36], "#10b981"],
+  ];
+
+  promptsTrendChart = new Chart(canvas, {
+    type: "line",
+    data: {
+      labels: [
+        "Jan 09, 2026",
+        "Feb 09, 2026",
+        "Mar 09, 2026",
+        "Apr 09, 2026",
+        "May 09, 2026",
+        "Jun 09, 2026",
+        "Jul 09, 2026",
+      ],
+      datasets: series.map(([label, data, borderColor]) => ({
+        label,
+        data,
+        borderColor,
+        backgroundColor: (context) => chartLineGradient(context, borderColor),
+        borderWidth: 2.2,
+        fill: true,
+        tension: 0.24,
+        pointRadius: 2,
+        pointHoverRadius: 3,
+      })),
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      interaction: { intersect: false, mode: "index" },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { maxRotation: 0, autoSkip: false, color: "#64748b" },
+        },
+        y: {
+          min: 0,
+          max: 100,
+          border: { display: false },
+          grid: { color: "#eef3fb" },
+          ticks: { stepSize: 20, color: "#94a3b8" },
+        },
+      },
+    },
+  });
+}
+
+function initBrandCoverageTrendChart() {
+  const canvas = document.getElementById("brandCoverageTrendChart");
+  if (!canvas || typeof Chart === "undefined") return;
+
+  if (brandCoverageTrendChart) {
+    brandCoverageTrendChart.destroy();
+    brandCoverageTrendChart = null;
+  }
+
+  brandCoverageTrendChart = new Chart(canvas, {
+    type: "line",
+    data: {
+      labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"],
+      datasets: [
+        {
+          label: "All",
+          data: [41, 49, 46, 52, 48, 57, 59],
+          borderColor: "#2458d8",
+          backgroundColor: (context) => chartLineGradient(context, "#2458d8"),
+          borderWidth: 2.6,
+          clip: false,
+          fill: true,
+          tension: 0.22,
+          pointRadius: 1.8,
+          pointHoverRadius: 3,
+        },
+        {
+          label: "ChatGPT",
+          data: [45, 53, 49, 57, 54, 61, 62],
+          borderColor: "#10b981",
+          backgroundColor: "rgba(16, 185, 129, 0.08)",
+          borderWidth: 2.2,
+          clip: false,
+          fill: false,
+          tension: 0.22,
+          pointRadius: 1.8,
+          pointHoverRadius: 3,
+        },
+        {
+          label: "Perplexity",
+          data: [63, 59, 68, 64, 74, 70, 78],
+          borderColor: "#14b8a6",
+          backgroundColor: "rgba(20, 184, 166, 0.08)",
+          borderWidth: 2.2,
+          clip: false,
+          fill: false,
+          tension: 0.22,
+          pointRadius: 1.8,
+          pointHoverRadius: 3,
+        },
+        {
+          label: "Gemini",
+          data: [36, 45, 40, 49, 47, 53, 55],
+          borderColor: "#3b82f6",
+          backgroundColor: "rgba(59, 130, 246, 0.08)",
+          borderWidth: 2.2,
+          clip: false,
+          fill: false,
+          tension: 0.22,
+          pointRadius: 1.8,
+          pointHoverRadius: 3,
+        },
+        {
+          label: "DeepSeek",
+          data: [52, 48, 57, 53, 62, 59, 65],
+          borderColor: "#6366f1",
+          backgroundColor: "rgba(99, 102, 241, 0.08)",
+          borderWidth: 2.2,
+          clip: false,
+          fill: false,
+          tension: 0.22,
+          pointRadius: 1.8,
+          pointHoverRadius: 3,
+        },
+        {
+          label: "Claude",
+          data: [0, 24, 19, 36, 31, 50, 58],
+          borderColor: "#c59b6d",
+          backgroundColor: "rgba(197, 155, 109, 0.08)",
+          borderWidth: 2.2,
+          clip: false,
+          fill: false,
+          tension: 0.22,
+          pointRadius: 1.8,
+          pointHoverRadius: 3,
+        },
+        {
+          label: "AI Mode",
+          data: [0, 8, 0, 17, 25, 22, 36],
+          borderColor: "#64748b",
+          backgroundColor: "rgba(100, 116, 139, 0.08)",
+          borderWidth: 2.2,
+          clip: false,
+          fill: false,
+          tension: 0.22,
+          pointRadius: 1.8,
+          pointHoverRadius: 3,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      devicePixelRatio: Math.max(2, window.devicePixelRatio || 1),
+      layout: {
+        padding: {
+          top: 10,
+          right: 10,
+          bottom: 8,
+          left: 4,
+        },
+      },
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      interaction: { intersect: false, mode: "index" },
+      events: [],
+      scales: {
+        x: {
+          grid: { display: false },
+          border: { display: false },
+          ticks: { maxRotation: 0, autoSkip: false, padding: 8 },
+        },
+        y: {
+          min: 0,
+          max: 100,
+          border: { display: false },
+          grid: { color: "#eef3fb" },
+          ticks: {
+            stepSize: 20,
+            padding: 8,
+            includeBounds: true,
+          },
+        },
+      },
+    },
+  });
+}
+
+function initAiTrafficFunnelChart() {
+  const container = document.getElementById("aiTrafficFunnelChart");
+  if (!container || typeof echarts === "undefined") return;
+
+  if (aiTrafficFunnelChart) {
+    aiTrafficFunnelChart.dispose();
+    aiTrafficFunnelChart = null;
+  }
+
+  aiTrafficFunnelChart = echarts.init(container, null, { renderer: "svg" });
+  const funnelDisplayValues = {
+    Sessions: "713,224",
+    "Engaged Sessions": "684,035",
+    "Lead Form Views": "0",
+    "Form Submissions": "0",
+    "Qualified Leads": "0",
+  };
+  aiTrafficFunnelChart.setOption({
+    color: ["#2458d8", "#4178df", "#5c8be4", "#7da1e8", "#a1baed"],
+    tooltip: { show: false },
+    series: [
+      {
+        name: "Conversion Funnel",
+        type: "funnel",
+        left: "4%",
+        top: 4,
+        bottom: 4,
+        width: "68%",
+        min: 0,
+        max: 713224,
+        minSize: "0%",
+        maxSize: "100%",
+        sort: "descending",
+        gap: 3,
+        orient: "vertical",
+        funnelAlign: "center",
+        silent: true,
+        label: {
+          show: true,
+          position: "right",
+          color: "#0f172a",
+          fontSize: 10,
+          formatter(params) {
+            return `{dot|●}  {name|${params.name}}\n     {value|${funnelDisplayValues[params.name]}}`;
+          },
+          lineHeight: 15,
+          rich: {
+            dot: { color: "#2563eb", fontSize: 10 },
+            name: { color: "#0f172a", fontSize: 10.5, fontWeight: 800 },
+            value: { color: "#64748b", fontSize: 10, fontWeight: 700 },
+          },
+        },
+        labelLine: {
+          show: true,
+          length: 13,
+          length2: 7,
+          lineStyle: { color: "#94a3b8", width: 1.2 },
+        },
+        itemStyle: {
+          borderColor: "#f8fbff",
+          borderWidth: 1,
+        },
+        data: [
+          { value: 713224, name: "Sessions" },
+          { value: 560000, name: "Engaged Sessions" },
+          { value: 390000, name: "Lead Form Views" },
+          { value: 225000, name: "Form Submissions" },
+          { value: 65000, name: "Qualified Leads" },
+        ],
+      },
+    ],
+  });
+
+  observeChartResize(aiTrafficFunnelChart, container);
+  setTimeout(() => aiTrafficFunnelChart?.resize(), 80);
+}
+
+function initGenerativeAiTrendChart() {
+  const container = document.getElementById("generativeAiTrendChart");
+  if (!container || typeof echarts === "undefined") return;
+
+  if (generativeAiTrendChart) {
+    generativeAiTrendChart.dispose();
+    generativeAiTrendChart = null;
+  }
+
+  generativeAiTrendChart = echarts.init(container, null, { renderer: "svg" });
+
+  const gradient = (color) =>
+    new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+      { offset: 0, color: `${color}20` },
+      { offset: 0.55, color: `${color}0d` },
+      { offset: 1, color: `${color}00` },
+    ]);
+
+  generativeAiTrendChart.setOption({
+    animationDuration: 700,
+    tooltip: { show: false },
+    grid: { left: 48, right: 20, top: 20, bottom: 34, containLabel: false },
+    xAxis: {
+      type: "category",
+      boundaryGap: false,
+      data: [
+        "Jan 2026",
+        "Feb 2026",
+        "Mar 2026",
+        "Apr 2026",
+        "May 2026",
+        "Jun 2026",
+        "Jul 2026",
+      ],
+      axisLabel: { show: true, color: "#64748b", fontSize: 10, margin: 14 },
+      axisTick: { show: false },
+      axisLine: { show: false },
+      splitLine: { show: false },
+    },
+    yAxis: {
+      type: "value",
+      min: 0,
+      max: 8000,
+      splitNumber: 6,
+      axisLabel: {
+        show: true,
+        color: "#64748b",
+        fontSize: 10,
+        formatter: (v) => `${v / 1000}K`,
+      },
+      axisTick: { show: false },
+      axisLine: { show: false },
+      splitLine: { lineStyle: { color: "#e7edf5", type: "dashed" } },
+    },
+    series: [
+      {
+        name: "AI Overview",
+        type: "line",
+        smooth: 0.24,
+        symbol: "circle",
+        symbolSize: 4,
+        lineStyle: { width: 2.5, color: "#4f46e5" },
+        areaStyle: { color: gradient("#2458d8") },
+        data: [6150, 6840, 6460, 7020, 6710, 6240, 6500],
+      },
+      {
+        name: "AI Mode",
+        type: "line",
+        smooth: 0.24,
+        symbol: "circle",
+        symbolSize: 4,
+        lineStyle: { width: 2.5, color: "#10b981" },
+        areaStyle: { color: gradient("#10b981") },
+        data: [0, 940, 1730, 1280, 0, 2320, 2700],
+      },
+      {
+        name: "Discover AI",
+        type: "line",
+        smooth: 0.2,
+        symbol: "circle",
+        symbolSize: 3.5,
+        lineStyle: { width: 2, color: "#a43ff0" },
+        areaStyle: { color: gradient("#a43ff0") },
+        data: [0, 18, 0, 37, 29, 55, 62],
+      },
+    ],
+  });
+
+  observeChartResize(generativeAiTrendChart, container);
+  setTimeout(() => generativeAiTrendChart?.resize(), 80);
+}
+
+function disposeAiOverviewCharts() {
+  aiOverviewCharts.forEach((chart) => chart?.dispose?.());
+  aiOverviewCharts = [];
+}
+
+function initAiOverviewCharts() {
+  if (typeof echarts === "undefined") return;
+  disposeAiOverviewCharts();
+
+  const makeChart = (id) => {
+    const node = document.getElementById(id);
+    if (!node) return null;
+    const chart = echarts.init(node, null, { renderer: "svg" });
+    aiOverviewCharts.push(chart);
+    observeChartResize(chart, node);
+    return chart;
+  };
+
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"];
+  const brands = [
+    {
+      name: "Project Atlas",
+      color: "#2458d8",
+      values: [51, 60, 56, 65, 61, 69, 72],
+    },
+    {
+      name: "Project Nova",
+      color: "#8b5cf6",
+      values: [44, 40, 48, 43, 53, 49, 58],
+    },
+    {
+      name: "Project Orion",
+      color: "#f59e0b",
+      values: [0, 14, 9, 24, 0, 33, 41],
+    },
+    {
+      name: "Project Helix",
+      color: "#22c55e",
+      values: [49, 54, 47, 57, 52, 61, 63],
+    },
+  ];
+  const grid = {
+    left: 38,
+    right: 10,
+    top: 10,
+    bottom: 28,
+    containLabel: false,
+  };
+  const axisStyle = {
+    axisLine: { show: false },
+    axisTick: { show: false },
+    axisLabel: { color: "#64748b", fontSize: 11, fontWeight: 600, margin: 9 },
+  };
+  const colorWithOpacity = (hex, opacity) => {
+    const value = hex.replace("#", "");
+    const number = Number.parseInt(value, 16);
+    const red = (number >> 16) & 255;
+    const green = (number >> 8) & 255;
+    const blue = number & 255;
+    return `rgba(${red}, ${green}, ${blue}, ${opacity})`;
+  };
+  const lineArea = (color, strong = false) =>
+    new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+      { offset: 0, color: colorWithOpacity(color, strong ? 0.2 : 0.16) },
+      { offset: 0.58, color: colorWithOpacity(color, strong ? 0.09 : 0.07) },
+      { offset: 1, color: colorWithOpacity(color, 0) },
+    ]);
+  const trendTooltip = {
+    trigger: "axis",
+    backgroundColor: "rgba(15, 23, 42, 0.94)",
+    borderWidth: 0,
+    padding: [9, 11],
+    textStyle: { color: "#ffffff", fontSize: 11 },
+    axisPointer: {
+      type: "line",
+      lineStyle: { color: "#cbd5e1", type: "dashed" },
+    },
+  };
+  const tooltipOff = { show: false };
+
+  const overview = makeChart("aioOverviewAnalysisChart");
+  overview?.setOption({
+    animationDuration: 700,
+    grid,
+    tooltip: tooltipOff,
+    xAxis: {
+      type: "category",
+      boundaryGap: false,
+      data: months,
+      splitLine: { show: false },
+      ...axisStyle,
+    },
+    yAxis: {
+      type: "value",
+      min: 0,
+      max: 100,
+      interval: 20,
+      splitLine: { lineStyle: { color: "#e8eef6" } },
+      ...axisStyle,
+    },
+    series: brands.map((brand) => ({
+      name: brand.name,
+      type: "line",
+      smooth: 0.22,
+      showSymbol: true,
+      symbol: "circle",
+      symbolSize: 4,
+      lineStyle: { width: 2.4, color: brand.color },
+      itemStyle: {
+        color: "#ffffff",
+        borderColor: brand.color,
+        borderWidth: 2,
+      },
+      silent: true,
+      emphasis: { disabled: true },
+      areaStyle: {
+        color: lineArea(brand.color, brand.name === "Project Nova"),
+        origin: "start",
+        opacity: 1,
+      },
+      data: brand.values,
+    })),
+  });
+
+  const ranking = makeChart("aioRankingAnalysisChart");
+  ranking?.setOption({
+    animationDuration: 700,
+    grid,
+    tooltip: tooltipOff,
+    xAxis: {
+      type: "category",
+      boundaryGap: false,
+      data: months,
+      splitLine: { show: false },
+      ...axisStyle,
+    },
+    yAxis: {
+      type: "value",
+      min: 0,
+      max: 24,
+      interval: 4,
+      splitLine: { lineStyle: { color: "#e8eef6" } },
+      ...axisStyle,
+    },
+    series: [
+      { name: "1-3", color: "#2458d8", data: [11, 15, 12, 17, 14, 16, 18] },
+      { name: "4-10", color: "#4f7cff", data: [16, 12, 19, 15, 21, 17, 22] },
+      { name: "11-20", color: "#7da2ff", data: [10, 14, 11, 16, 13, 15, 17] },
+      { name: "21-50", color: "#9bb9ff", data: [8, 12, 9, 14, 10, 13, 15] },
+      { name: "51+", color: "#c4d3ff", data: [0, 5, 2, 0, 9, 7, 12] },
+    ].map((bucket) => ({
+      name: bucket.name,
+      type: "line",
+      smooth: 0.22,
+      showSymbol: true,
+      symbol: "circle",
+      symbolSize: 4,
+      lineStyle: { width: 2.4, color: bucket.color },
+      itemStyle: {
+        color: "#ffffff",
+        borderColor: bucket.color,
+        borderWidth: 2,
+      },
+      silent: true,
+      emphasis: { disabled: true },
+      areaStyle: {
+        color: lineArea(bucket.color, bucket.name === "4-10"),
+        origin: "start",
+        opacity: 1,
+      },
+      data: bucket.data,
+    })),
+  });
+
+  const appearance = makeChart("aioAppearanceChart");
+  appearance?.setOption({
+    animationDuration: 700,
+    grid: { left: 8, right: 12, top: 30, bottom: 30, containLabel: false },
+    tooltip: tooltipOff,
+    xAxis: {
+      type: "category",
+      data: brands.map((brand) => brand.name),
+      axisLabel: {
+        color: "#64748b",
+        fontSize: 10,
+        formatter: (value) => value.replace("Project ", ""),
+      },
+      axisTick: { show: false },
+      axisLine: { show: false },
+    },
+    yAxis: {
+      type: "value",
+      min: 0,
+      max: 100,
+      splitLine: { lineStyle: { color: "#e8eef6" } },
+      axisLabel: {
+        color: "#94a3b8",
+        fontSize: 10,
+        inside: true,
+        margin: 8,
+      },
+      axisLine: { show: false },
+      axisTick: { show: false },
+    },
+    series: [
+      {
+        type: "bar",
+        barWidth: 30,
+        showBackground: true,
+        backgroundStyle: { color: "#f1f5f9", borderRadius: [8, 8, 0, 0] },
+        label: {
+          show: true,
+          position: "top",
+          color: "#334155",
+          fontSize: 11,
+          fontWeight: 700,
+        },
+        data: [
+          { value: 72, itemStyle: { color: lineArea("#2458d8", true) } },
+          { value: 58, itemStyle: { color: lineArea("#8b5cf6", true) } },
+          { value: 41, itemStyle: { color: lineArea("#f59e0b", true) } },
+          { value: 63, itemStyle: { color: lineArea("#22c55e", true) } },
+        ],
+        itemStyle: { borderRadius: [8, 8, 0, 0] },
+      },
+    ],
+  });
+
+  const distribution = makeChart("aioRankingDistributionChart");
+  distribution?.setOption({
+    tooltip: tooltipOff,
+    title: {
+      text: "280",
+      subtext: "TOP 10 RESULTS",
+      left: "center",
+      top: "37%",
+      textStyle: { color: "#0f172a", fontSize: 20, fontWeight: 800 },
+      subtextStyle: { color: "#94a3b8", fontSize: 9, fontWeight: 600 },
+    },
+    series: [
+      {
+        type: "pie",
+        radius: ["48%", "72%"],
+        center: ["50%", "50%"],
+        label: { show: false },
+        silent: true,
+        itemStyle: { borderColor: "#fff", borderWidth: 4, borderRadius: 5 },
+        data: [
+          { name: "Project Atlas", value: 84, itemStyle: { color: "#2458d8" } },
+          { name: "Project Nova", value: 68, itemStyle: { color: "#8b5cf6" } },
+          { name: "Project Orion", value: 52, itemStyle: { color: "#f59e0b" } },
+          { name: "Project Helix", value: 76, itemStyle: { color: "#22c55e" } },
+        ],
+      },
+    ],
+  });
+
+  const cited = makeChart("aioCitedDomainsChart");
+  const citedDomains = [
+    ["YT", 62],
+    ["A", 52],
+    ["G", 52],
+    ["C", 48],
+    ["MY", 46],
+    ["Ed", 42],
+    ["W", 38],
+    ["R", 38],
+    ["M", 34],
+    ["O", 34],
+    ["CME", 32],
+    ["YT", 32],
+    ["E", 30],
+    ["V", 30],
+    ["A", 20],
+    ["M", 18],
+  ];
+  cited?.setOption({
+    animationDuration: 700,
+    grid: { left: 0, right: 2, top: 4, bottom: 4, containLabel: false },
+    tooltip: tooltipOff,
+    xAxis: {
+      type: "value",
+      max: 66,
+      splitLine: {
+        lineStyle: { color: "#edf2f7", type: "dashed" },
+      },
+      axisLabel: { show: false },
+      axisLine: { show: false },
+      axisTick: { show: false },
+    },
+    yAxis: {
+      type: "category",
+      inverse: true,
+      data: citedDomains.map(([name]) => name),
+      axisLabel: { show: false },
+      axisLine: { show: false },
+      axisTick: { show: false },
+    },
+    series: [
+      {
+        type: "bar",
+        barWidth: 18,
+        barCategoryGap: "24%",
+        showBackground: true,
+        backgroundStyle: {
+          color: "#eaf1f7",
+        },
+        data: citedDomains.map(([, value]) => value),
+        itemStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+            { offset: 0, color: "#67d4d1" },
+            { offset: 1, color: "#2fb7c4" },
+          ]),
+          borderRadius: [0, 6, 6, 0],
+        },
+        label: {
+          show: true,
+          position: "right",
+          color: "#0f172a",
+          fontSize: 10,
+          fontWeight: 900,
+        },
+      },
+    ],
+  });
+
+  setTimeout(() => aiOverviewCharts.forEach((chart) => chart.resize()), 80);
+}
+
+function activatePage(index) {
+  if (!visibleProductPageIds.has(pages[index]?.id)) {
+    index = pages.findIndex((page) => page.id === defaultProductPageId);
+  }
+  currentPage = index;
+  const page = pages[currentPage];
+  const isDashboardShell = page.id === "dashboard";
+  const productPageId =
+    page.id === "contentlift" ||
+    page.id === "reportlift" ||
+    page.id === "ai-arena"
+      ? page.id
+      : "dashboard";
+
+  if (el.workspace) el.workspace.scrollTop = 0;
+  el.platformShell?.classList.toggle(
+    "embedded-product-shell",
+    page.id === "contentlift" ||
+      page.id === "reportlift" ||
+      page.id === "ai-arena",
+  );
+  el.workspace?.classList.toggle(
+    "embedded-product-active",
+    page.id === "contentlift" ||
+      page.id === "reportlift" ||
+      page.id === "ai-arena",
+  );
+  el.dashboardPage.hidden = !isDashboardShell;
+  el.pagePreview.hidden = isDashboardShell;
+  if (!isDashboardShell) renderPagePreview(page);
+
+  el.productTabs.forEach((button) => {
+    button.classList.toggle(
+      "active",
+      button.dataset.productPage === productPageId,
+    );
+  });
+  if (el.sectionIntro) {
+    el.sectionIntro.textContent =
+      page.id === "ai-arena"
+        ? "AI Arena analyzes meeting transcripts to reveal communication patterns, speaker engagement, key questions, risks, and actionable next steps."
+        : page.id === "reportlift"
+          ? "ReportLift is a finance reporting workspace for invoice visibility, payment status, GST summaries, outstanding balances, and client account activity."
+          : page.id === "contentlift"
+            ? "ContentLift turns AI visibility findings into content briefs, refresh ideas, and optimization tasks so teams can act on missed mentions and citation gaps."
+            : "Tesseract is an AI-enabled brand tracking platform that monitors how your brand appears across leading AI assistants such as ChatGPT, Gemini, Perplexity, Claude, DeepSeek, Grok, and more. It helps you understand brand visibility, consistency, and messaging across AI answers, so you can optimize how customers discover you through AI.";
+  }
+
+  document.querySelectorAll(".side-nav button[data-page]").forEach((button) => {
+    button.classList.toggle("active", button.dataset.page === page.id);
+  });
+
+  document.querySelectorAll(".timeline-step").forEach((step) => {
+    step.classList.toggle("active", Number(step.dataset.step) <= currentPage);
+  });
+
+  el.caption.innerHTML = `<span>${String(currentPage + 1).padStart(2, "0")}</span><p>${page.caption}</p>`;
+  el.caption.classList.remove("scene-flash");
+  void el.caption.offsetWidth;
+  el.caption.classList.add("scene-flash");
+
+  animateNumbers();
+  animateBars();
+  lucide.createIcons();
+
+  if (isDashboardShell) {
+    showDashboardSubview("dashboard");
+    setTimeout(() => window.dispatchEvent(new Event("resize")), 80);
+  }
+
+  activeSectionIndex = -1;
+}
+
+function startWorkspaceAutoScroll() {
+  return;
+}
+
+function visibleSections() {
+  return Array.from(el.workspace.querySelectorAll(".section-focus")).filter(
+    (section) => {
+      const style = window.getComputedStyle(section);
+      return (
+        section.offsetParent !== null &&
+        style.display !== "none" &&
+        style.visibility !== "hidden"
+      );
+    },
+  );
+}
+
+function updateSectionFocus() {
+  return;
+}
+
+function animateBars() {
+  const bars = document.querySelectorAll(".bar-fill, .sentiment-stack span");
+  bars.forEach((bar) => {
+    bar.style.width = "0";
+  });
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      bars.forEach((bar) => {
+        bar.style.width = bar.dataset.width || "0";
+      });
+    });
+  });
+}
+
+function animateNumbers() {
+  const visibility = Math.round(
+    modelData.reduce((sum, item) => sum + item.value, 0) / modelData.length,
+  );
+  const citations = 2500;
+  const mentions = modelData.reduce((sum, item) => sum + item.value, 0);
+  el.visibilityValue.textContent = `${visibility}%`;
+  el.citationCount.textContent = citations.toLocaleString();
+  el.mentionCount.textContent = mentions.toLocaleString();
+}
+
+function loop() {
+  return;
+}
+
+function setPlaying(nextPlaying) {
+  isPlaying = false;
+  if (!isPlaying && scrollAnimationFrame) {
+    cancelAnimationFrame(scrollAnimationFrame);
+    scrollAnimationFrame = null;
+  }
+  if (el.playButton) {
+    el.playButton.innerHTML = isPlaying
+      ? '<i data-lucide="pause"></i>Pause'
+      : '<i data-lucide="play"></i>Play';
+  }
+  lucide.createIcons();
+  sceneStartedAt = performance.now();
+  activeSectionIndex = -1;
+}
+
+renderStaticData();
+renderCompetitorsPage();
+makeCharts();
+lucide.createIcons();
+const requestedPageId = window.location.hash.replace("#", "");
+const requestedInitialPageId =
+  requestedPageId === "competitors"
+    ? "dashboard"
+    : requestedPageId === "ai-overview-bottom"
+      ? "ai-overview"
+      : requestedPageId === "ai-traffic-source" ||
+          requestedPageId === "ai-traffic-landing"
+        ? "ai-traffic"
+        : requestedPageId;
+const requestedPageIndex = pages.findIndex(
+  (page) => page.id === requestedInitialPageId,
+);
+activatePage(requestedPageIndex);
+if (requestedPageId === "ai-traffic-source") {
+  setTimeout(() => {
+    document.querySelector(".source-card")?.scrollIntoView({
+      block: "center",
+      inline: "nearest",
+    });
+  }, 250);
+}
+if (requestedPageId === "ai-traffic-landing") {
+  setTimeout(() => {
+    document.querySelector(".landing-card")?.scrollIntoView({
+      block: "start",
+      inline: "nearest",
+    });
+  }, 250);
+}
+if (requestedPageId === "ai-overview-bottom") {
+  setTimeout(() => {
+    document.querySelector('[data-section="aio-tables"]')?.scrollIntoView({
+      block: "start",
+      inline: "nearest",
+    });
+  }, 350);
+}
+if (requestedPageId === "competitors") {
+  setTimeout(() => showDashboardSubview("competitors"), 250);
+}
+setPlaying(false);
+
+if (el.playButton) {
+  el.playButton.addEventListener("click", () => setPlaying(!isPlaying));
+}
+
+if (el.restartButton) {
+  el.restartButton.addEventListener("click", () => {
+    sceneStartedAt = performance.now();
+    activatePage(pages.findIndex((page) => page.id === defaultProductPageId));
+    setPlaying(false);
+  });
+}
+
+document.querySelectorAll(".timeline-step").forEach((step) => {
+  step.addEventListener("click", () => {
+    sceneStartedAt = performance.now();
+    activatePage(Number(step.dataset.step));
+  });
+});
+
+el.productTabs.forEach((button) => {
+  button.addEventListener("click", () => {
+    const nextIndex = pages.findIndex(
+      (page) => page.id === button.dataset.productPage,
+    );
+    if (nextIndex < 0) return;
+    sceneStartedAt = performance.now();
+    activatePage(nextIndex);
+  });
+});
+
+document.querySelectorAll(".side-nav button[data-page]").forEach((button) => {
+  button.addEventListener("click", () => {
+    if (button.dataset.page === "contentlift") return;
+    const nextIndex = pages.findIndex(
+      (page) => page.id === button.dataset.page,
+    );
+    if (nextIndex < 0) return;
+    sceneStartedAt = performance.now();
+    activatePage(nextIndex);
+  });
+});
+
+if (el.dashboardSubTabs) {
+  el.dashboardSubTabs
+    .querySelectorAll("button[data-subview]")
+    .forEach((button) => {
+      button.addEventListener("click", () =>
+        showDashboardSubview(button.dataset.subview),
+      );
+    });
+}

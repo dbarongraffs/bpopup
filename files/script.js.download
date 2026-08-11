@@ -1,0 +1,242 @@
+document.addEventListener("DOMContentLoaded", () => {
+  // Accordion Functionality
+  function initializeAccordions() {
+    const accordionItems = document.querySelectorAll(".accordion-item");
+    const accordionTransitionDuration = 15000;
+    let currentIndex = 0;
+
+    function resetAccordions() {
+      accordionItems.forEach((item) => {
+        item.classList.remove("active");
+        const progressBar = item.querySelector(".progress-bar");
+        progressBar.style.transition = "none";
+        progressBar.style.width = "0%";
+      });
+    }
+
+    function openAccordion(index) {
+      resetAccordions();
+      const currentItem = accordionItems[index];
+      const progressBar = currentItem.querySelector(".progress-bar");
+      currentItem.classList.add("active");
+
+      requestAnimationFrame(() => {
+        progressBar.style.transition = `width ${
+          accordionTransitionDuration / 1000
+        }s linear`;
+        progressBar.style.width = "100%";
+      });
+
+      setTimeout(() => {
+        currentIndex = (currentIndex + 1) % accordionItems.length;
+        openAccordion(currentIndex);
+      }, accordionTransitionDuration);
+    }
+
+    accordionItems.forEach((item, index) => {
+      const header = item.querySelector(".accordion-header");
+      header.addEventListener("click", () => {
+        currentIndex = index;
+        openAccordion(currentIndex);
+      });
+    });
+
+    openAccordion(currentIndex);
+  }
+
+  // Case Studies Carousel
+  function initializeCarousel() {
+    const slides = document.querySelector(".slides");
+    const prevButton = document.querySelector(".prev");
+    const nextButton = document.querySelector(".next");
+    const slideItems = document.querySelectorAll(".slide");
+    let caseStudiesIndex = 0;
+    let startX = 0;
+    let endX = 0;
+
+    if (slides && prevButton && nextButton) {
+      // Function to determine the number of visible slides based on screen width
+      function getSlidesVisible() {
+        if (window.innerWidth <= 560) return 1; // Adjust breakpoint here
+        if (window.innerWidth <= 768) return 2;
+        if (window.innerWidth <= 1024) return 3;
+        return 4;
+      }
+
+      // Function to update the slide position and button states
+      function updateSlidePosition() {
+        const slideWidth = slideItems[0].offsetWidth; // Width of a single slide
+        const gapWidth = parseInt(getComputedStyle(slides).gap) || 0; // Gap between slides
+        const offset = caseStudiesIndex * (slideWidth + gapWidth); // Total offset for translation
+
+        slides.style.transform = `translateX(-${offset}px)`; // Move slides container
+
+        const visibleSlides = getSlidesVisible(); // Number of visible slides
+        prevButton.disabled = caseStudiesIndex === 0; // Disable "prev" button if at the start
+        nextButton.disabled =
+          caseStudiesIndex >= slideItems.length - visibleSlides; // Disable "next" button if at the end
+      }
+
+      // Event listener for "prev" button
+      prevButton.addEventListener("click", () => {
+        if (caseStudiesIndex > 0) {
+          caseStudiesIndex--; // Move one slide back
+          updateSlidePosition();
+        }
+      });
+
+      // Event listener for "next" button
+      nextButton.addEventListener("click", () => {
+        const visibleSlides = getSlidesVisible();
+        if (caseStudiesIndex < slideItems.length - visibleSlides) {
+          caseStudiesIndex++; // Move one slide forward
+          updateSlidePosition();
+        }
+      });
+
+      // Handle touch events for mobile swiping
+      slides.addEventListener("touchstart", (e) => {
+        startX = e.touches[0].clientX; // Record the starting touch position
+      });
+
+      slides.addEventListener("touchmove", (e) => {
+        endX = e.touches[0].clientX; // Update the ending touch position
+      });
+
+      slides.addEventListener("touchend", () => {
+        const swipeThreshold = 50; // Minimum swipe distance to trigger a slide
+        if (startX - endX > swipeThreshold) {
+          // Swipe left
+          const visibleSlides = getSlidesVisible();
+          if (caseStudiesIndex < slideItems.length - visibleSlides) {
+            caseStudiesIndex++;
+            updateSlidePosition();
+          }
+        } else if (endX - startX > swipeThreshold) {
+          // Swipe right
+          if (caseStudiesIndex > 0) {
+            caseStudiesIndex--;
+            updateSlidePosition();
+          }
+        }
+      });
+
+      // Update slide position on window resize
+      window.addEventListener("resize", updateSlidePosition);
+
+      // Initialize the carousel by updating the slide position
+      updateSlidePosition();
+    }
+  }
+
+  // Client Section Slider
+  function initializeClientSliders() {
+    const clientSections = document.querySelectorAll(".client-section");
+
+    clientSections.forEach((section) => {
+      const sliderWrapper = section.querySelector(".testimonial-slider");
+      const prevButton = section.querySelector(".client-prev");
+      const nextButton = section.querySelector(".client-next");
+      const slides = section.querySelectorAll(".testimonial-card");
+
+      if (!sliderWrapper || !prevButton || !nextButton || slides.length === 0)
+        return;
+
+      let currentIndex = 0;
+
+      const updateSliderPosition = () => {
+        const cardWidth = slides[0].offsetWidth + 20;
+        sliderWrapper.style.transform = `translateX(-${
+          currentIndex * cardWidth
+        }px)`;
+
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === slides.length - 1;
+      };
+
+      prevButton.addEventListener("click", () => {
+        if (currentIndex > 0) {
+          currentIndex--;
+          updateSliderPosition();
+        }
+      });
+
+      nextButton.addEventListener("click", () => {
+        if (currentIndex < slides.length - 1) {
+          currentIndex++;
+          updateSliderPosition();
+        }
+      });
+
+      window.addEventListener("resize", updateSliderPosition);
+      updateSliderPosition();
+    });
+  }
+
+  // FAQ Accordion
+  function initializeFAQAccordion() {
+    document.querySelectorAll(".faq-question").forEach((button) => {
+      button.addEventListener("click", () => {
+        const item = button.parentElement;
+        const answer = item.querySelector(".faq-answer");
+        const isActive = item.classList.contains("active");
+
+        document.querySelectorAll(".faq-item").forEach((i) => {
+          i.classList.remove("active");
+          gsap.to(i.querySelector(".faq-answer"), {
+            height: 0,
+            opacity: 0,
+            duration: 0.4,
+            ease: "power3.out",
+          });
+        });
+
+        if (!isActive) {
+          item.classList.add("active");
+          gsap.to(answer, {
+            height: "auto",
+            opacity: 1,
+            duration: 0.4,
+            ease: "power3.out",
+          });
+        }
+      });
+    });
+  }
+
+  // Hero Animations
+  function initializeHeroAnimations() {
+    AOS.init({
+      duration: 1000,
+      easing: "ease-in-out",
+      once: true,
+    });
+  }
+
+  // Initialize All Functions
+  initializeAccordions();
+  initializeCarousel();
+  initializeClientSliders();
+  initializeFAQAccordion();
+  initializeHeroAnimations();
+});
+const animation = lottie.loadAnimation({
+  container: document.getElementById("lottie-animation"),
+  renderer: "svg",
+  loop: true,
+  autoplay: true,
+  path: "./assets/Animation - 1735887618942.json",
+});
+
+animation.setSpeed(0.5);
+
+// // Text Rotation Animation for each character
+const text = document.querySelector(".text p");
+
+// // Split the text into individual characters and wrap each in a span with a rotation
+text.innerHTML = text.innerText
+.split("")
+.map(
+(char, i) => `<span style="transform:rotate(${i * 10}deg)">${char}</span>`
+)
+.join("");

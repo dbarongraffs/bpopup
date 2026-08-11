@@ -1,0 +1,215 @@
+/**
+ * SEO Tools - Main JavaScript
+ */
+(function ($) {
+    'use strict';
+
+    window.SEOTools = {
+
+        /**
+         * Make AJAX request to tool handler
+         */
+        ajaxRequest: function (tool, data, successCallback, errorCallback) {
+            data.action = 'seo_tool_action';
+            data.tool = tool;
+            data.nonce = seoToolsAjax.nonce;
+
+            $.ajax({
+                url: seoToolsAjax.ajaxurl,
+                type: 'POST',
+                data: data,
+                timeout: 120000,
+                success: function (response) {
+                    if (response.success) {
+                        if (successCallback) successCallback(response.data);
+                    } else {
+                        if (errorCallback) errorCallback(response.data || 'An error occurred');
+                    }
+                },
+                error: function (xhr, status, error) {
+                    if (errorCallback) errorCallback('Request failed: ' + error);
+                }
+            });
+        },
+
+        /**
+         * Show loading state
+         */
+        showLoading: function (container) {
+            $(container).find('.seo-tool-loading').addClass('active');
+            $(container).find('.seo-tool-results').removeClass('active');
+            $(container).find('.seo-tool-btn').prop('disabled', true);
+        },
+
+        /**
+         * Hide loading state
+         */
+        hideLoading: function (container) {
+            $(container).find('.seo-tool-loading').removeClass('active');
+            $(container).find('.seo-tool-btn').prop('disabled', false);
+        },
+
+        /**
+         * Show results
+         */
+        showResults: function (container) {
+            $(container).find('.seo-tool-results').addClass('active');
+        },
+
+        /**
+         * Show error message
+         */
+        showError: function (container, message) {
+            var $results = $(container).find('.seo-tool-results');
+            $results.html('<div class="seo-tool-alert seo-tool-alert-danger">' + this.escapeHtml(message) + '</div>');
+            $results.addClass('active');
+        },
+
+        /**
+         * Validate URL
+         */
+        isValidUrl: function (string) {
+            try {
+                var url = new URL(string);
+                return url.protocol === 'http:' || url.protocol === 'https:';
+            } catch (_) {
+                return false;
+            }
+        },
+
+        /**
+         * Validate domain
+         */
+        isValidDomain: function (domain) {
+            var re = /^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$/;
+            return re.test(domain);
+        },
+
+        /**
+         * Escape HTML
+         */
+        escapeHtml: function (text) {
+            if (typeof text !== 'string') return text;
+            var map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return text.replace(/[&<>"']/g, function (m) { return map[m]; });
+        },
+
+        /**
+         * Format bytes to human readable
+         */
+        formatBytes: function (bytes, decimals) {
+            if (bytes === 0) return '0 Bytes';
+            var k = 1024;
+            var dm = decimals || 2;
+            var sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            var i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        },
+
+        /**
+         * Format number with commas
+         */
+        formatNumber: function (num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        },
+
+        /**
+         * Copy text to clipboard
+         */
+        copyToClipboard: function (text, btn) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(function () {
+                    var original = $(btn).text();
+                    $(btn).text('Copied!');
+                    setTimeout(function () { $(btn).text(original); }, 2000);
+                });
+            } else {
+                var textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                var original = $(btn).text();
+                $(btn).text('Copied!');
+                setTimeout(function () { $(btn).text(original); }, 2000);
+            }
+        },
+
+        /**
+         * Download text as file
+         */
+        downloadFile: function (content, filename, mimeType) {
+            var blob = new Blob([content], { type: mimeType || 'text/plain' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        },
+
+        /**
+         * Get score class based on value
+         */
+        getScoreClass: function (score) {
+            if (score >= 70) return 'score-good';
+            if (score >= 40) return 'score-average';
+            return 'score-poor';
+        },
+
+        /**
+         * Get progress bar class
+         */
+        getProgressClass: function (score) {
+            if (score >= 70) return 'good';
+            if (score >= 40) return 'average';
+            return 'poor';
+        },
+
+        /**
+         * Ensure URL has protocol
+         */
+        ensureProtocol: function (url) {
+            url = url.trim();
+            if (!/^https?:\/\//i.test(url)) {
+                url = 'https://' + url;
+            }
+            return url;
+        },
+
+        /**
+         * Extract domain from URL
+         */
+        extractDomain: function (url) {
+            try {
+                var u = new URL(this.ensureProtocol(url));
+                return u.hostname;
+            } catch (e) {
+                return url.replace(/^(https?:\/\/)?(www\.)?/, '').split('/')[0];
+            }
+        }
+    };
+
+    // Tab functionality
+    $(document).on('click', '.seo-tool-tab', function () {
+        var $this = $(this);
+        var target = $this.data('tab');
+        var $container = $this.closest('.seo-tool-container');
+
+        $container.find('.seo-tool-tab').removeClass('active');
+        $this.addClass('active');
+
+        $container.find('.seo-tool-tab-content').removeClass('active');
+        $container.find('.seo-tool-tab-content[data-tab="' + target + '"]').addClass('active');
+    });
+
+    // Copy code functionality
+    $(document).on('click', '.seo-tool-code-copy', function () {
+        var code = $(this).closest('.seo-tool-code').find('pre').text();
+        SEOTools.copyToClipboard(code, this);
+    });
+
+})(jQuery);
